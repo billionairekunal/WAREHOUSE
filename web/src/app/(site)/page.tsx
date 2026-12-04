@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BadgeCheck, Check, ClipboardCheck, Clock3, LayoutGrid, LocateFixed, MapPinned, ShieldCheck, Sparkles, Wallet, Zap } from "lucide-react";
-import { getSession } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { getSession, publicClient } from "@/lib/supabase/server";
 import { CARD_FIELDS, type CardListing, STORAGE_TYPES, img } from "@/lib/data";
 import { HeroSearch } from "@/components/HeroSearch";
 import { ListingCard } from "@/components/ListingCard";
@@ -15,13 +16,19 @@ function greeting(t: T) {
   return t(h < 12 ? "home.morning" : h < 17 ? "home.afternoon" : "home.evening");
 }
 
-export default async function Home() {
-  const [{ supabase, profile }, { t }] = await Promise.all([getSession(), getT()]);
+/** Public numbers and featured listings: same for everyone, cached for a minute and refreshed when listings change. */
+const homeData = unstable_cache(async () => {
+  const db = publicClient();
   const [{ data: stats }, { data: featured }, { data: all }] = await Promise.all([
-    supabase.rpc("platform_stats"),
-    supabase.from("listings").select(CARD_FIELDS).eq("status", "live").order("verified", { ascending: false }).limit(6),
-    supabase.from("listings").select("storage_types,flex_enabled,flex_rate_pallet").eq("status", "live"),
+    db.rpc("platform_stats"),
+    db.from("listings").select(CARD_FIELDS).eq("status", "live").order("verified", { ascending: false }).limit(6),
+    db.from("listings").select("storage_types,flex_enabled,flex_rate_pallet").eq("status", "live"),
   ]);
+  return { stats, featured, all };
+}, ["home-data"], { revalidate: 60, tags: ["listings"] });
+
+export default async function Home() {
+  const [{ profile }, { t }, { stats, featured, all }] = await Promise.all([getSession(), getT(), homeData()]);
   const s = (stats ?? { listings: 0, sqft: 0, markets: 0, verified: 0 }) as Record<string, number>;
   const listings = (featured ?? []) as CardListing[];
   const rows = (all ?? []) as { storage_types: string[]; flex_enabled: boolean; flex_rate_pallet: number | null }[];

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { LANG_COOKIE, isLang } from "@/lib/i18n";
@@ -250,5 +250,6 @@ export async function setListingStatus(id: string, status: "paused" | "live" | "
   const { supabase } = await requireUser();
   await supabase.from("listings").update({ status }).eq("id", id);
   revalidatePath("/dashboard");
+  revalidateTag("listings", "max"); // live listings on the home page
 }
 

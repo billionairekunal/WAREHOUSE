@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { SearchX } from "lucide-react";
 import Link from "next/link";
-import { getSession } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { getSession, publicClient } from "@/lib/supabase/server";
 import { CARD_FIELDS, type CardListing } from "@/lib/data";
 import { ListingCard } from "@/components/ListingCard";
 import { Filters } from "./Filters";
@@ -11,13 +12,10 @@ import { getT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Find warehouse space" };
 
-export default async function SearchPage({ searchParams }: PageProps<"/search">) {
-  const sp = await searchParams;
-  const p = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
-  const base = Object.fromEntries(Object.entries(sp).filter(([, v]) => typeof v === "string")) as Record<string, string>;
-  const [{ supabase, user }, { t }] = await Promise.all([getSession(), getT()]);
-
-  let q = supabase.from("listings").select(CARD_FIELDS).eq("status", "live");
+/** Live listings for a set of filters: public data, cached per filter combination for a minute. */
+const findListings = unstable_cache(async (f: Record<string, string>) => {
+  const p = (k: string) => f[k] ?? "";
+  let q = publicClient().from("listings").select(CARD_FIELDS).eq("status", "live");
   if (p("type")) q = q.contains("storage_types", [p("type")]);
   if (p("market")) q = q.ilike("micro_market", `%${p("market").replace(/[%_,()]/g, "")}%`);
   // free text: match name, area, address or type (strip characters that would break the filter syntax)
@@ -39,8 +37,15 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
     : sort === "newest" ? q.order("created_at", { ascending: false })
     : q.order("verified", { ascending: false }).order("created_at", { ascending: false });
 
-  const [{ data }, favs] = await Promise.all([
-    q.limit(60),
+  return (await q.limit(60)).data;
+}, ["search"], { revalidate: 60, tags: ["listings"] });
+
+export default async function SearchPage({ searchParams }: PageProps<"/search">) {
+  const sp = await searchParams;
+  const base = Object.fromEntries(Object.entries(sp).filter(([, v]) => typeof v === "string")) as Record<string, string>;
+  const [{ supabase, user }, { t }] = await Promise.all([getSession(), getT()]);
+  const [data, favs] = await Promise.all([
+    findListings(base),
     user ? supabase.from("favorites").select("listing_id").eq("user_id", user.id) : Promise.resolve({ data: [] }),
   ]);
   const listings = (data ?? []) as CardListing[];

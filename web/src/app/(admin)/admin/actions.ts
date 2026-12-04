@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { requireAdminAction, serviceClient } from "@/lib/admin";
 import { notify } from "@/lib/push";
@@ -8,7 +8,7 @@ import { notify } from "@/lib/push";
 const LISTING_STATUSES = ["draft", "submitted", "live", "leased", "rejected", "paused"] as const;
 const ROLES = ["tenant", "owner", "admin"] as const;
 
-const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/search"); revalidatePath("/"); };
+const refresh = () => { revalidateTag("listings", { expire: 0 }); revalidatePath("/admin", "layout"); revalidatePath("/search"); revalidatePath("/"); };
 const push = (userId: string | null | undefined, title: string, body: string, link: string) =>
   after(() => notify(userId, { title, body, link }));
 

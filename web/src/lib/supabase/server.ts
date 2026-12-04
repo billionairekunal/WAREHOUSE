@@ -1,3 +1,4 @@
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { cache } from "react";
@@ -55,3 +56,7 @@ export async function landing(supabase: Awaited<ReturnType<typeof createClient>>
   const { data } = await supabase.from("profiles").select("full_name, phone, company_name, role").eq("id", userId).single();
   return profileDone(data) ? dest : `/onboarding?next=${encodeURIComponent(dest)}`;
 }
+
+/** Cookie-free client for public data (live listings) that is the same for every visitor and safe to cache. */
+export const publicClient = () =>
+  createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });

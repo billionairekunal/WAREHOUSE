@@ -5,7 +5,9 @@ import {
   ArrowLeft, ArrowRight, BadgeCheck, Building2, CalendarDays, Car, CheckCircle2, Container, Flame, Gauge, Layers,
   MapPin, MoveVertical, Plane, Plug, Route, ShieldAlert, ShieldCheck, Square, TrainFront, Truck, Warehouse, Zap,
 } from "lucide-react";
-import { getSession, profileDone } from "@/lib/supabase/server";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { getSession, profileDone, publicClient } from "@/lib/supabase/server";
 import { CARD_FIELDS, type CardListing, type Listing, sqft } from "@/lib/data";
 import { Gallery } from "./Gallery";
 import { RequestPanel } from "./RequestPanel";
@@ -16,12 +18,24 @@ import { Footer } from "@/components/Footer";
 import { getT } from "@/lib/i18n/server";
 import { DATE_LOCALE, TYPE_KEY } from "@/lib/i18n";
 
-async function load(id: string) {
+/** A live listing and its similar spaces: public, cached for a minute, refreshed when listings change. */
+const liveListing = unstable_cache(async (id: string) => {
+  const db = publicClient();
+  const { data: l } = await db.from("listings").select("*").eq("id", id).eq("status", "live").maybeSingle();
+  if (!l) return null;
+  const { data: similar } = await db.from("listings").select(CARD_FIELDS).eq("status", "live").neq("id", id).overlaps("storage_types", l.storage_types).limit(3);
+  return { l: l as Listing, similar: (similar ?? []) as CardListing[] };
+}, ["listing"], { revalidate: 60, tags: ["listings"] });
+
+// shared by generateMetadata and the page, so it runs once per request
+const load = cache(async (id: string) => {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { supabase, user, profile } = await getSession();
+  const [{ supabase, user, profile }, live] = await Promise.all([getSession(), liveListing(id)]);
+  if (live) return { supabase, user, profile, ...live };
+  // not live (draft, in review): only its owner or an admin can read it
   const { data } = await supabase.from("listings").select("*").eq("id", id).maybeSingle();
-  return { supabase, user, profile, l: data as Listing | null };
-}
+  return { supabase, user, profile, l: data as Listing | null, similar: [] as CardListing[] };
+});
 
 export async function generateMetadata({ params }: PageProps<"/warehouse/[id]">): Promise<Metadata> {
   const r = await load((await params).id);
@@ -31,16 +45,13 @@ export async function generateMetadata({ params }: PageProps<"/warehouse/[id]">)
 export default async function WarehousePage({ params }: PageProps<"/warehouse/[id]">) {
   const r = await load((await params).id);
   if (!r?.l) notFound();
-  const { l, supabase, user, profile } = r;
+  const { l, supabase, user, profile, similar } = r;
   const { t, lang } = await getT();
   const date = (d: string | null | undefined) =>
     d ? new Date(d).toLocaleDateString(DATE_LOCALE[lang], { day: "2-digit", month: "short", year: "numeric" }) : "—";
   const typeLabel = (x: string) => (lang !== "en" && TYPE_KEY[x] ? t(TYPE_KEY[x]) : x);
 
-  const [fav, similar] = await Promise.all([
-    user ? supabase.from("favorites").select("listing_id").eq("user_id", user.id).eq("listing_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
-    supabase.from("listings").select(CARD_FIELDS).eq("status", "live").neq("id", l.id).overlaps("storage_types", l.storage_types).limit(3),
-  ]);
+  const fav = user ? await supabase.from("favorites").select("listing_id").eq("user_id", user.id).eq("listing_id", l.id).maybeSingle() : { data: null };
 
   const specs = [
     { icon: Square, k: t("d.available"), v: sqft(l.area_available), c: "bg-brand/10 text-brand" },
@@ -180,11 +191,11 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
           </aside>
         </div>
 
-        {(similar.data?.length ?? 0) > 0 && (
+        {similar.length > 0 && (
           <section className="mt-16">
             <h2 className="text-2xl font-extrabold tracking-tight">{t("d.similar")}</h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {(similar.data as CardListing[]).map((s) => <ListingCard key={s.id} l={s} />)}
+              {similar.map((s) => <ListingCard key={s.id} l={s} />)}
             </div>
           </section>
         )}
