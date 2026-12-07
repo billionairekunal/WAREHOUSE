@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { Images, X } from "lucide-react";
 import { img } from "@/lib/data";
+import { PhotoStrip } from "@/components/PhotoStrip";
 import { useT } from "@/lib/i18n/client";
 
 /** Phone: swipe through photos. Desktop: photo grid. Tapping any photo opens all of them full screen. */
@@ -17,12 +18,9 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   return (
     <>
       <div className="relative">
-        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory overflow-x-auto sm:hidden">
-          {list.map((p, n) => (
-            <button key={n} type="button" onClick={open} className="relative aspect-[4/3] w-full shrink-0 snap-center bg-surface">
-              <Image src={img(p, 900)} alt={alt(n)} fill priority={n === 0} sizes="100vw" className="object-cover" />
-            </button>
-          ))}
+        {/* tap opens all photos; the count button below does the same for keyboards and screen readers */}
+        <div onClick={open} className="relative -mx-4 aspect-[4/3] overflow-hidden bg-surface sm:hidden">
+          <PhotoStrip photos={photos} name={name} sizes="100vw" width={900} priority />
         </div>
         <div className={`hidden h-[clamp(320px,42vw,480px)] gap-2 overflow-hidden rounded-2xl sm:grid ${
           shown.length === 5 ? "grid-cols-4 grid-rows-2" : shown.length === 3 ? "grid-cols-3 grid-rows-2" : shown.length === 2 ? "grid-cols-2" : ""}`}>
@@ -33,9 +31,9 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
           ))}
         </div>
         {list.length > 1 && (
-          <span className="pointer-events-none absolute bottom-3 right-0 inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold shadow-sm sm:right-4">
+          <button type="button" onClick={open} aria-label={alt(0)} className="absolute bottom-3 right-0 inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold shadow-sm sm:right-4">
             <Images className="size-4" /> {list.length}
-          </span>
+          </button>
         )}
       </div>
 

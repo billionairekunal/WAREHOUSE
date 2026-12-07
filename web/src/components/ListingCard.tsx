@@ -1,12 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
-import { type CardListing, img } from "@/lib/data";
+import { type CardListing } from "@/lib/data";
+import { PhotoStrip } from "./PhotoStrip";
 import { FavoriteButton } from "./FavoriteButton";
 import { getT } from "@/lib/i18n/server";
 
 const area = (n: number) => (n >= 1000 ? `${Number((n / 1000).toFixed(1))}K` : String(n));
 
-/** Listing card: big photo, then place, name, key specs and price. The whole card is one link. */
+/** Listing card: swipeable photos, then place, name, key specs and price. The whole card is one link. */
 export async function ListingCard({ l, saved = false, priority = false }: { l: CardListing; saved?: boolean; priority?: boolean }) {
   const { t } = await getT();
   const specs = [
@@ -17,14 +17,13 @@ export async function ListingCard({ l, saved = false, priority = false }: { l: C
   const badge = l.verified ? t("c.verified") : t("c.review");
 
   return (
-    <Link href={`/warehouse/${l.id}`} className="group block rounded-2xl outline-offset-4">
+    <Link href={`/warehouse/${l.id}`} className="block rounded-2xl outline-offset-4">
       <div className="relative aspect-[20/19] overflow-hidden rounded-2xl bg-surface">
-        <Image src={img(l.photos[0], 700)} alt={l.name} fill priority={priority}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition duration-500 group-hover:scale-[1.03]" />
-        <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
+        <PhotoStrip photos={l.photos} name={l.name} priority={priority}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
           <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ink shadow-sm">{l.flex_enabled ? `${badge} · ${t("c.flex")}` : badge}</span>
-          <FavoriteButton id={l.id} initial={saved} />
+          <FavoriteButton id={l.id} initial={saved} className="pointer-events-auto" />
         </div>
       </div>
       <div className="pt-3 text-[15px] leading-snug">
