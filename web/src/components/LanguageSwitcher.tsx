@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { Check, Languages, Loader2 } from "lucide-react";
+import { Check, Globe, Loader2 } from "lucide-react";
 import { setLang } from "@/app/actions";
 import { LANGS, LANG_LABEL, type Lang } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/client";
@@ -17,8 +17,8 @@ export function LanguageSwitcher() {
   return (
     <details data-menu className="relative">
       <summary aria-label={t("nav.language")} title={t("nav.language")}
-        className="flex h-10 cursor-pointer list-none items-center gap-1 rounded-full px-2.5 text-sm font-bold text-ink hover:bg-white [&::-webkit-details-marker]:hidden">
-        {pending ? <Loader2 className="size-[18px] animate-spin" /> : <Languages className="size-[18px]" />}
+        className="flex h-10 cursor-pointer list-none items-center gap-1 rounded-full px-2.5 text-sm font-bold text-ink hover:bg-surface [&::-webkit-details-marker]:hidden">
+        {pending ? <Loader2 className="size-[18px] animate-spin" /> : <Globe className="size-[18px]" />}
         <span className="hidden sm:inline">{SHORT[lang]}</span>
       </summary>
       <div className="card absolute right-0 mt-3 w-48 p-2 text-sm">

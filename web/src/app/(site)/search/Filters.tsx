@@ -27,7 +27,7 @@ export function Filters({ count }: { count: number }) {
 
   return (
     <div className="space-y-4">
-      <div className="fade-x no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         <button onClick={() => setOpen(true)} className="chip shrink-0 !border-navy/20">
           <SlidersHorizontal className="size-4" /> {t("f.filters")}
           {advancedCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-brand text-[11px] text-white">{advancedCount}</span>}

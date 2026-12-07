@@ -4,18 +4,18 @@ import {
 } from "lucide-react";
 
 export const STORAGE_TYPES: { name: string; short: string; icon: LucideIcon; tint: string }[] = [
-  { name: "General / Dry storage", short: "Dry storage", icon: Boxes, tint: "bg-brand/10 text-brand" },
-  { name: "Cold storage", short: "Cold", icon: Snowflake, tint: "bg-sky/15 text-sky" },
-  { name: "Climate-controlled", short: "Climate", icon: Thermometer, tint: "bg-coral/10 text-coral" },
-  { name: "E-commerce fulfillment", short: "E-commerce", icon: ShoppingCart, tint: "bg-violet/10 text-violet" },
-  { name: "3PL", short: "3PL", icon: Truck, tint: "bg-amber/15 text-amber" },
-  { name: "Cross-docking", short: "Cross-dock", icon: ArrowLeftRight, tint: "bg-mint/10 text-mint" },
-  { name: "Hazmat", short: "Hazmat", icon: FlaskConical, tint: "bg-danger/10 text-danger" },
-  { name: "Pharma-grade", short: "Pharma", icon: Pill, tint: "bg-violet/10 text-violet" },
-  { name: "Food grade", short: "Food", icon: Wheat, tint: "bg-amber/15 text-amber" },
-  { name: "Bonded / SEZ", short: "Bonded", icon: Landmark, tint: "bg-royal/10 text-royal" },
-  { name: "Auto parts", short: "Auto parts", icon: Cog, tint: "bg-coral/10 text-coral" },
-  { name: "Open yard", short: "Open yard", icon: Fence, tint: "bg-mint/10 text-mint" },
+  { name: "General / Dry storage", short: "Dry storage", icon: Boxes, tint: "bg-surface text-ink" },
+  { name: "Cold storage", short: "Cold", icon: Snowflake, tint: "bg-surface text-ink" },
+  { name: "Climate-controlled", short: "Climate", icon: Thermometer, tint: "bg-surface text-ink" },
+  { name: "E-commerce fulfillment", short: "E-commerce", icon: ShoppingCart, tint: "bg-surface text-ink" },
+  { name: "3PL", short: "3PL", icon: Truck, tint: "bg-surface text-ink" },
+  { name: "Cross-docking", short: "Cross-dock", icon: ArrowLeftRight, tint: "bg-surface text-ink" },
+  { name: "Hazmat", short: "Hazmat", icon: FlaskConical, tint: "bg-surface text-ink" },
+  { name: "Pharma-grade", short: "Pharma", icon: Pill, tint: "bg-surface text-ink" },
+  { name: "Food grade", short: "Food", icon: Wheat, tint: "bg-surface text-ink" },
+  { name: "Bonded / SEZ", short: "Bonded", icon: Landmark, tint: "bg-surface text-ink" },
+  { name: "Auto parts", short: "Auto parts", icon: Cog, tint: "bg-surface text-ink" },
+  { name: "Open yard", short: "Open yard", icon: Fence, tint: "bg-surface text-ink" },
 ];
 
 export const MICRO_MARKETS = [

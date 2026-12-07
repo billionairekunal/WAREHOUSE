@@ -18,11 +18,11 @@ export default async function SavedPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6">
-      <h1 className="text-3xl font-black sm:text-5xl">{t("saved.title")} <span className="font-serif font-normal italic text-brand">{t("saved.titleB")}</span></h1>
+      <h1 className="text-3xl">{t("saved.title")} <span className="font-serif font-normal italic text-brand">{t("saved.titleB")}</span></h1>
       <p className="mt-1 text-muted">{t("saved.sub")}</p>
 
       {saved.length ? (
-        <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5">
+        <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-x-6 gap-y-9">
           {saved.map((l, i) => <ListingCard key={l.id} l={l} saved priority={i < 2} />)}
         </div>
       ) : (

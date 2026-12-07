@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, Building2, CalendarDays, Car, CheckCircle2, Container, Flame, Gauge, Layers,
+  ArrowLeft, BadgeCheck, Building2, CalendarDays, Car, CheckCircle2, Container, Flame, Gauge, Layers,
   MapPin, MoveVertical, Plane, Plug, Route, ShieldAlert, ShieldCheck, Square, TrainFront, Truck, Warehouse, Zap,
 } from "lucide-react";
 import { cache } from "react";
@@ -54,12 +54,12 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
   const fav = user ? await supabase.from("favorites").select("listing_id").eq("user_id", user.id).eq("listing_id", l.id).maybeSingle() : { data: null };
 
   const specs = [
-    { icon: Square, k: t("d.available"), v: sqft(l.area_available), c: "bg-brand/10 text-brand" },
-    { icon: MoveVertical, k: t("d.clearHeight"), v: l.clear_height_m ? `${l.clear_height_m} m` : "—", c: "bg-coral/10 text-coral" },
-    { icon: Truck, k: t("d.docks"), v: l.docks != null ? `${l.docks}${l.dock_levelers ? ` ${t("d.levelers")}` : ""}` : "—", c: "bg-amber/15 text-amber" },
-    { icon: Gauge, k: t("d.floorLoad"), v: l.floor_load_mt ? `${l.floor_load_mt} MT/sqm` : "—", c: "bg-violet/10 text-violet" },
-    { icon: Plug, k: t("d.power"), v: l.power_kva ? `${l.power_kva} KVA` : "—", c: "bg-mint/10 text-mint" },
-    { icon: Layers, k: t("d.flooring"), v: l.flooring ?? "—", c: "bg-sky/15 text-sky" },
+    { icon: Square, k: t("d.available"), v: sqft(l.area_available), c: "bg-surface text-ink" },
+    { icon: MoveVertical, k: t("d.clearHeight"), v: l.clear_height_m ? `${l.clear_height_m} m` : "—", c: "bg-surface text-ink" },
+    { icon: Truck, k: t("d.docks"), v: l.docks != null ? `${l.docks}${l.dock_levelers ? ` ${t("d.levelers")}` : ""}` : "—", c: "bg-surface text-ink" },
+    { icon: Gauge, k: t("d.floorLoad"), v: l.floor_load_mt ? `${l.floor_load_mt} MT/sqm` : "—", c: "bg-surface text-ink" },
+    { icon: Plug, k: t("d.power"), v: l.power_kva ? `${l.power_kva} KVA` : "—", c: "bg-surface text-ink" },
+    { icon: Layers, k: t("d.flooring"), v: l.flooring ?? "—", c: "bg-surface text-ink" },
   ];
 
   const details: [string, string | number | null | undefined][] = [
@@ -76,24 +76,23 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
   return (
     <>
       <main className="mx-auto max-w-7xl px-4 pb-32 pt-5 sm:px-6 lg:pb-10">
-        <div className="mb-4 flex items-center justify-between">
-          <Link href="/search" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" /> {t("d.back")}</Link>
-          <FavoriteButton id={l.id} initial={!!fav.data} className="border border-line" />
-        </div>
-
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <Link href="/" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" /> {t("d.back")}</Link>
+        <div className="mb-5 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <Gallery photos={l.photos} name={l.name}>
-              <p className="eyebrow text-ice/90">{[l.grade && t("d.grade", { g: l.grade }), l.building_type, l.micro_market].filter(Boolean).join(" · ")}</p>
-              <h1 className="mt-2 text-[2.6rem] font-black leading-[0.92] tracking-[-0.05em] sm:text-7xl">{l.name}</h1>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ice"><MapPin className="size-4" /> {l.address ?? l.micro_market}</span>
-                {l.storage_types.slice(0, 2).map((x) => <span key={x} className="glass-dark rounded-full px-3 py-1 text-xs font-bold">{typeLabel(x)}</span>)}
-              </div>
-            </Gallery>
+            <h1 className="text-2xl sm:text-3xl">{l.name}</h1>
+            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted"><MapPin className="size-4 shrink-0" /> {l.address ?? l.micro_market}</p>
+          </div>
+          <FavoriteButton id={l.id} initial={!!fav.data} className="shrink-0 border border-line" />
+        </div>
+        <Gallery photos={l.photos} name={l.name} />
+
+        <div className="mt-8 grid gap-8 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="min-w-0">
+            <h2 className="text-xl">{[l.grade && t("d.grade", { g: l.grade }), l.building_type, l.micro_market].filter(Boolean).join(" · ")}</h2>
+            <p className="mt-1 text-muted">{l.storage_types.map(typeLabel).join(" · ")}</p>
 
             {/* Trust bar */}
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-[1.6rem] border border-white bg-white/90 p-3 pr-4 shadow-[var(--shadow-soft)]">
+            <div className="mt-6 flex items-center justify-between gap-3 border-y border-line py-5">
               <div className="flex items-center gap-3">
                 <span className={`grid size-11 place-items-center rounded-2xl ${l.verified ? "bg-success/15 text-success" : "bg-warn/15 text-warn"}`}>
                   {l.verified ? <ShieldCheck className="size-5" /> : <ShieldAlert className="size-5" />}
@@ -108,13 +107,13 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
 
             {/* Spec tiles */}
             <section className="mt-8">
-              <div className="flex items-end justify-between"><h2 className="text-3xl font-black">{t("d.specs")}</h2><a href="#details" className="text-sm font-bold text-muted hover:text-brand">{t("d.viewAll")}</a></div>
+              <div className="flex items-end justify-between"><h2 className="text-xl">{t("d.specs")}</h2><a href="#details" className="text-sm font-bold text-muted hover:text-brand">{t("d.viewAll")}</a></div>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {specs.map(({ icon: Icon, k, v, c }) => (
-                  <div key={k} className="rounded-[1.6rem] border border-white bg-white/90 p-4 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5">
+                  <div key={k} className="rounded-xl border border-line p-4">
                     <span className={`tile-icon ${c}`}><Icon className="size-5" /></span>
                     <p className="mt-4 text-xs font-semibold text-muted">{k}</p>
-                    <p className="display text-xl font-black">{v}</p>
+                    <p className="text-lg font-semibold">{v}</p>
                   </div>
                 ))}
               </div>
@@ -129,19 +128,19 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
                 [l.flex_enabled, Zap, l.flex_rate_pallet ? t("d.flexRate", { r: l.flex_rate_pallet }) : t("d.flexPlain")],
               ].filter(([on]) => on).map(([, Icon, t]) => {
                 const I = Icon as typeof Zap;
-                return <span key={t as string} className="chip !border-white !bg-white/90 !py-2.5 shadow-[var(--shadow-soft)]"><span className="grid size-6 place-items-center rounded-full bg-lime"><I className="size-3.5 text-ink" /></span>{t as string}</span>;
+                return <span key={t as string} className="chip"><span className="grid size-6 place-items-center rounded-full bg-lime"><I className="size-3.5 text-ink" /></span>{t as string}</span>;
               })}
             </div>
 
             {l.description && (
               <section className="mt-8">
-                <h2 className="text-3xl font-black">{t("d.about")}</h2>
+                <h2 className="text-xl">{t("d.about")}</h2>
                 <p className="mt-3 leading-relaxed text-muted">{l.description}</p>
               </section>
             )}
 
             <section className="mt-8">
-              <h2 id="details" className="scroll-mt-24 text-3xl font-black">{t("d.building")}</h2>
+              <h2 id="details" className="scroll-mt-24 text-xl">{t("d.building")}</h2>
               <dl className="card mt-4 grid gap-x-8 !rounded-3xl p-5 sm:grid-cols-2">
                 {details.filter(([, v]) => v != null && v !== "—").map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 border-b border-line py-3 text-sm last:border-0 sm:[&:nth-last-child(2)]:border-0">
@@ -153,7 +152,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
 
             {l.amenities.length > 0 && (
               <section className="mt-8">
-                <h2 className="text-3xl font-black">{t("d.amenities")}</h2>
+                <h2 className="text-xl">{t("d.amenities")}</h2>
                 <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {l.amenities.map((a) => <li key={a} className="flex items-center gap-2 text-sm font-semibold"><CheckCircle2 className="size-4 text-success" />{a}</li>)}
                 </ul>
@@ -161,13 +160,13 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
             )}
 
             <section className="mt-8">
-              <h2 className="text-3xl font-black">{t("d.location")}</h2>
+              <h2 className="text-xl">{t("d.location")}</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-4">
                 {[[Route, t("d.highway"), l.dist_highway_km], [Plane, t("d.airport"), l.dist_airport_km], [TrainFront, t("d.railway"), l.dist_railway_km], [Car, t("d.road"), l.road_width_ft]].map(([Icon, k, v], n) => {
                   const I = Icon as typeof Route;
                   return (
-                    <div key={k as string} className="rounded-3xl border border-line bg-white p-4">
-                      <I className="size-5 text-brand" />
+                    <div key={k as string} className="rounded-xl border border-line p-4">
+                      <I className="size-5" />
                       <p className="mt-2 text-xs font-semibold text-muted">{k as string}</p>
                       <p className="font-extrabold">{v != null ? `${v} ${n === 3 ? "ft" : "km"}` : "—"}</p>
                     </div>
@@ -194,7 +193,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
         {similar.length > 0 && (
           <section className="mt-16">
             <h2 className="text-2xl font-extrabold tracking-tight">{t("d.similar")}</h2>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {similar.map((s) => <ListingCard key={s.id} l={s} />)}
             </div>
           </section>
@@ -202,9 +201,9 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
       </main>
 
       {/* Mobile sticky CTA */}
-      <div className="glass fixed inset-x-3 bottom-3 z-50 flex items-center justify-between gap-3 rounded-[1.75rem] p-2 pl-5 shadow-[var(--shadow-lift)] lg:hidden">
-        <p className="leading-none"><span className="text-[11px] font-semibold text-muted">{t("d.price")}</span><br /><b className="display text-2xl font-black text-navy">₹{l.rent_psf}</b><span className="text-xs font-semibold text-muted"> {t("c.perMo")}</span></p>
-        <a href="#request" className="btn btn-primary btn-arrow !py-2 !pl-5">{t("d.getQuote")} <span className="bubble"><ArrowRight className="size-4" /></span></a>
+      <div className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-3 border-t border-line bg-white px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+        <p className="leading-none"><span className="text-[11px] font-semibold text-muted">{t("d.price")}</span><br /><b className="text-xl font-semibold">₹{l.rent_psf}</b><span className="text-xs font-semibold text-muted"> {t("c.perMo")}</span></p>
+        <a href="#request" className="btn btn-primary !px-7 !py-3.5">{t("d.getQuote")}</a>
       </div>
       <Footer />
     </>

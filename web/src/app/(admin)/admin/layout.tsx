@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const who = profile?.full_name || user?.email || "Admin";
 
   return (
-    <div className="min-h-dvh bg-[#f3f6fd] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-[#f7f7f7] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
       {/* Sidebar (desktop) */}
       <aside className="navy-glow sticky top-0 hidden h-dvh flex-col p-5 text-white lg:flex">
         <Link href="/admin" className="flex items-center gap-2.5">

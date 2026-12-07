@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, LayoutGrid, MapPin, Ruler, Search, Sparkles, X } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, LayoutGrid, MapPin, Ruler, Search, Sparkles, X } from "lucide-react";
 import { MICRO_MARKETS, STORAGE_TYPES } from "@/lib/data";
 import { buildSearchUrl, type SearchBase } from "@/lib/searchParams";
 import { Calendar, addDays, prettyDate } from "./Calendar";
@@ -55,7 +55,6 @@ export function MobileSearch({ count, base }: { count: number; base?: SearchBase
   };
   const clear = () => { setPlace(""); setType(""); setArea(""); setWhen({ label: "", date: "" }); setStep("where"); };
   const typeShort = type && TYPE_KEY[type] ? t(TYPE_KEY[type]) : undefined;
-  const hasChoices = !!(type || area || when.label || mode === "flex");
   const choiceSummary = [mode === "flex" ? t("s.flex") : null, typeShort, area ? t("ms.sqftPlus", { n: fmt(area) }) : null, when.label || null]
     .filter(Boolean).join(" · ");
 
@@ -63,21 +62,9 @@ export function MobileSearch({ count, base }: { count: number; base?: SearchBase
     <div className="sm:hidden">
       {/* ---------- One search bar; tapping it starts the step-by-step selection ---------- */}
       <button type="button" onClick={() => { setStep("where"); setOpen(true); }} aria-label={t("ms.where")}
-        className="group block w-full rounded-full bg-gradient-to-r from-sky via-brand to-royal p-[2px] text-left shadow-[0_20px_45px_-20px_rgb(25_81_252/0.75)] transition active:scale-[0.98]">
-        <span className="flex items-center gap-2.5 rounded-full bg-white py-2 pl-2 pr-2">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-sky to-royal text-white shadow-[var(--shadow-glow)]">
-            <Search className="size-5" strokeWidth={2.5} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-extrabold text-ink">{place || t("ms.where")}</span>
-            <span className="block truncate text-xs font-semibold text-muted">
-              {hasChoices ? choiceSummary : t("ms.hint")}
-            </span>
-          </span>
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-navy transition group-active:translate-x-0.5">
-            <ArrowRight className="size-5" />
-          </span>
-        </span>
+        className="flex w-full items-center justify-center gap-2.5 rounded-full border border-line bg-white px-5 py-3.5 shadow-[0_3px_12px_rgb(0_0_0/0.1)] transition active:scale-[0.98]">
+        <Search className="size-4 shrink-0" strokeWidth={2.5} />
+        <span className="truncate text-sm font-semibold">{[place, choiceSummary].filter(Boolean).join(" · ") || t("ms.where")}</span>
       </button>
 
       {/* ---------- Full-screen sheet ---------- */}
@@ -96,8 +83,8 @@ export function MobileSearch({ count, base }: { count: number; base?: SearchBase
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 pb-6">
             {/* WHERE */}
-            <Section open={step === "where"} onOpen={() => setStep("where")} title={t("ms.whereQ")} value={place || t("ms.anywhere")} icon={MapPin} tint="bg-brand/10 text-brand">
-              <label className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 py-3.5 focus-within:border-sky focus-within:bg-white">
+            <Section open={step === "where"} onOpen={() => setStep("where")} title={t("ms.whereQ")} value={place || t("ms.anywhere")} icon={MapPin} tint="bg-surface text-ink">
+              <label className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 py-3.5 focus-within:border-ink focus-within:bg-white">
                 <Search className="size-5 text-muted" />
                 <input autoFocus value={place} onChange={(e) => setPlace(e.target.value)} enterKeyHint="next"
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setStep("what"); } }}
@@ -119,9 +106,9 @@ export function MobileSearch({ count, base }: { count: number; base?: SearchBase
             </Section>
 
             {/* WHAT */}
-            <Section open={step === "what"} onOpen={() => setStep("what")} title={t("ms.whatQ")} value={typeShort ?? t("s.anyType")} icon={LayoutGrid} tint="bg-amber/15 text-amber">
+            <Section open={step === "what"} onOpen={() => setStep("what")} title={t("ms.whatQ")} value={typeShort ?? t("s.anyType")} icon={LayoutGrid} tint="bg-surface text-ink">
               <div className="grid grid-cols-3 gap-2">
-                <TypeTile active={!type} onClick={() => { setType(""); setStep("size"); }} icon={Sparkles} tint="bg-navy/10 text-navy" label={t("type.any")} />
+                <TypeTile active={!type} onClick={() => { setType(""); setStep("size"); }} icon={Sparkles} tint="bg-surface text-ink" label={t("type.any")} />
                 {STORAGE_TYPES.map((ty) => (
                   <TypeTile key={ty.name} active={type === ty.name} onClick={() => { setType(ty.name); setStep("size"); }} icon={ty.icon} tint={ty.tint} label={t(TYPE_KEY[ty.name])} />
                 ))}
@@ -129,13 +116,13 @@ export function MobileSearch({ count, base }: { count: number; base?: SearchBase
             </Section>
 
             {/* SIZE */}
-            <Section open={step === "size"} onOpen={() => setStep("size")} title={t("ms.sizeQ")} value={area ? t("ms.sqftPlus", { n: area.toLocaleString("en-IN") }) : t("ms.anySize")} icon={Ruler} tint="bg-coral/10 text-coral">
+            <Section open={step === "size"} onOpen={() => setStep("size")} title={t("ms.sizeQ")} value={area ? t("ms.sqftPlus", { n: area.toLocaleString("en-IN") }) : t("ms.anySize")} icon={Ruler} tint="bg-surface text-ink">
               <div className="flex flex-wrap gap-2">
                 {SIZES.map((s) => (
                   <Chip key={s} active={area === s} onClick={() => { if (area === s) setArea(""); else { setArea(s); toWhen(); } }}>{t("ms.sqftPlus", { n: fmt(s) })}</Chip>
                 ))}
               </div>
-              <label className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 py-3 focus-within:border-sky focus-within:bg-white">
+              <label className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 py-3 focus-within:border-ink focus-within:bg-white">
                 <span className="text-sm font-semibold text-muted">{t("ms.exact")}</span>
                 <input type="number" inputMode="numeric" min={100} step={100} value={area} placeholder={t("ms.sizePh")} enterKeyHint="next"
                   onKeyDown={(e) => { if (e.key === "Enter" && area) { e.preventDefault(); toWhen(); } }}
@@ -152,7 +139,7 @@ export function MobileSearch({ count, base }: { count: number; base?: SearchBase
             </Section>
 
             {/* WHEN */}
-            <Section open={step === "when"} onOpen={() => setStep("when")} title={t("ms.whenQ")} value={when.label || t("s.anyTime")} icon={CalendarDays} tint="bg-mint/10 text-mint">
+            <Section open={step === "when"} onOpen={() => setStep("when")} title={t("ms.whenQ")} value={when.label || t("s.anyTime")} icon={CalendarDays} tint="bg-surface text-ink">
               <div className="grid grid-cols-2 gap-2">
                 {WHEN.map(([key, days]) => {
                   const label = t(key);

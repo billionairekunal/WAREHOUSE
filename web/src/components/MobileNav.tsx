@@ -2,13 +2,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { Home, Search, Heart, UserRound } from "lucide-react";
+import { Search, Heart, UserRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { Key } from "@/lib/i18n";
 
 const items = [
-  { href: "/", label: "Home", key: "mnav.home", icon: Home },
-  { href: "/search", label: "Explore", key: "mnav.explore", icon: Search },
+  { href: "/", label: "Explore", key: "mnav.explore", icon: Search },
   { href: "/saved", label: "Saved", key: "mnav.saved", icon: Heart },
   { href: "/dashboard", label: "Account", key: "mnav.account", icon: UserRound },
 ];
@@ -19,22 +18,20 @@ function Bar() {
   if (path.startsWith("/warehouse/")) return null; // detail page has its own sticky CTA bar
   const isActive = (href: string, label: string) => {
     const base = href.split("?")[0];
-    if (base === "/") return path === "/";
+    if (base === "/") return path === "/" || path.startsWith("/search");
     if (label === "Account") return path.startsWith("/dashboard") || path === "/login" || path === "/signup";
     return path.startsWith(base);
   };
   return (
-    <nav aria-label="Primary" className="fixed inset-x-0 bottom-3 z-50 px-4 lg:hidden">
-      <ul className="glass mx-auto flex max-w-sm items-center justify-between rounded-full p-1.5 shadow-[var(--shadow-lift)]">
+    <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <ul className="mx-auto flex max-w-sm items-center justify-around">
         {items.map(({ href, label, key, icon: Icon }) => {
           const active = isActive(href, label);
           return (
             <li key={label}>
-              <Link href={href} aria-current={active ? "page" : undefined} aria-label={t(key as Key)}
-                className={`flex items-center gap-1.5 rounded-full px-3.5 py-3 text-sm font-bold transition-all duration-300 ${
-                  active ? "bg-gradient-to-br from-sky to-royal px-5 text-white shadow-[var(--shadow-glow)]" : "text-muted"}`}>
-                <Icon className="size-5" />
-                {active && <span>{t(key as Key)}</span>}
+              <Link href={href} aria-current={active ? "page" : undefined}
+                className={`flex min-w-20 flex-col items-center gap-1 pb-2.5 pt-3 text-[11px] font-semibold ${active ? "text-brand" : "text-muted"}`}>
+                <Icon className="size-6" strokeWidth={active ? 2.2 : 1.8} /> {t(key as Key)}
               </Link>
             </li>
           );
@@ -44,7 +41,7 @@ function Bar() {
   );
 }
 
-/** Floating glass tab bar with a filled active pill, phones only. */
+/** Simple bottom tab bar, phones only. */
 export function MobileNav() {
   return <Suspense><Bar /></Suspense>;
 }

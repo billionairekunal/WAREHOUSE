@@ -1,36 +1,39 @@
 @import "tailwindcss";
 
-/* Palette from the brand gradient: navy → royal → electric → sky → ice */
+/* Clean white palette with one warm pink-red accent. Token names are kept from the old blue theme,
+   so every page (dashboard, admin, forms) picks up the new colours. Old values: docs/old-front-page/globals.css */
 @theme inline {
-  --color-navy: #03195b;
-  --color-royal: #0b2cb1;
-  --color-brand: #1951fc;
-  --color-sky: #3781fc;
-  --color-ice: #cbe9fd;
-  --color-ink: #0a1433;
-  --color-muted: #5b6785;
-  --color-line: #e3e9f6;
-  --color-surface: #f4f7ff;
-  --color-success: #0f9d63;
-  --color-warn: #c77700;
-  --color-danger: #d93a3a;
-  /* energy accents (from the travel + car references) */
-  --color-lime: #d4f55a;
-  --color-lime-deep: #b6dc2e;
-  --color-coral: #ff5a4e;
-  --color-amber: #f5a524;
-  --color-violet: #7c5cff;
-  --color-mint: #12b886;
-  --color-bg: #eef2fb;
+  --color-navy: #222222;   /* dark surfaces, selected states */
+  --color-royal: #d70466;  /* gradient end */
+  --color-brand: #e31c5f;  /* main accent: buttons, links */
+  --color-sky: #ff385c;    /* bright accent: hearts, logo, focus */
+  --color-ice: #f7f7f7;
+  --color-ink: #222222;
+  --color-muted: #6a6a6a;
+  --color-line: #dddddd;
+  --color-surface: #f7f7f7;
+  --color-success: #008a05;
+  --color-warn: #b45309;
+  --color-danger: #c13515;
+  --color-lime: #ffe4ea;   /* soft accent background */
+  --color-lime-deep: #ffd0da;
+  --color-coral: #ff385c;
+  --color-amber: #b45309;
+  --color-violet: #222222;
+  --color-mint: #008a05;
+  --color-bg: #ffffff;
 
   --font-sans: var(--font-body), var(--font-deva);
-  --font-display: var(--font-display), var(--font-deva);
-  --font-serif: var(--font-serif-display), var(--font-deva);
+  --font-display: var(--font-body), var(--font-deva);
+  --font-serif: var(--font-body), var(--font-deva);
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 700;
 
-  --radius-card: 1.75rem;
-  --shadow-soft: 0 10px 40px -12px rgb(11 44 177 / 0.18);
-  --shadow-lift: 0 24px 60px -20px rgb(3 25 91 / 0.35);
-  --shadow-glow: 0 10px 30px -6px rgb(25 81 252 / 0.55);
+  --radius-card: 1rem;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.05);
+  --shadow-lift: 0 8px 28px rgb(0 0 0 / 0.16);
+  --shadow-glow: 0 0 #0000;
 }
 
 :root {
@@ -45,10 +48,7 @@ html { font-size: 16px; }
 @media (min-width: 768px) { html { font-size: 17px; } } /* everything scales up a notch on tablet/desktop */
 
 body {
-  background:
-    radial-gradient(1200px 600px at 100% -10%, rgb(55 129 252 / 0.10), transparent 60%),
-    radial-gradient(900px 500px at -10% 10%, rgb(212 245 90 / 0.14), transparent 60%),
-    var(--color-bg);
+  background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-body), var(--font-deva), system-ui, sans-serif;
   font-feature-settings: "cv11", "ss01";
@@ -59,18 +59,17 @@ body {
 /* Big, tight display headings everywhere (base layer so utilities can override) */
 @layer base {
 h1, h2, h3, .display {
-  font-family: var(--font-display), var(--font-deva), var(--font-body), sans-serif;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
+  font-family: var(--font-body), var(--font-deva), sans-serif;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   text-wrap: balance;
 }
-h1 { font-weight: 800; }
-h2, h3 { font-weight: 800; }
+h1, h2, h3 { font-weight: 600; }
 p { text-wrap: pretty; }
 
-/* Serif accent words: slightly larger so they sit level with the heavy sans */
-.font-serif { letter-spacing: -0.01em; font-weight: 400; }
 }
+/* old italic accent words now read as plain heading text */
+.font-serif.italic { font-style: normal; font-weight: inherit; color: inherit; }
 
 @layer components {
   /* Highlighter-pen stroke across the lower half of a word (text keeps its own colour) */
@@ -101,7 +100,7 @@ p { text-wrap: pretty; }
     transition: transform 0.2s ease;
   }
   .btn-arrow:hover > .bubble { transform: translateX(3px); }
-  .btn-lime { background: var(--color-lime); color: var(--color-ink); box-shadow: 0 10px 26px -8px rgb(182 220 46 / 0.8); }
+  .btn-lime { background: var(--color-lime); color: var(--color-ink); box-shadow: 0 10px 26px -8px rgb(0 0 0 / 0.1); }
   .btn-lime:hover { background: var(--color-lime-deep); }
   .tile-icon {
     display: grid; place-items: center; border-radius: 0.9rem;
@@ -122,7 +121,7 @@ p { text-wrap: pretty; }
     border: 1px solid rgb(255 255 255 / 0.65);
   }
   .glass-dark {
-    background: rgb(3 25 91 / 0.55);
+    background: rgb(34 34 34 / 0.7);
     backdrop-filter: blur(18px) saturate(1.4);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
     border: 1px solid rgb(255 255 255 / 0.14);
@@ -138,8 +137,8 @@ p { text-wrap: pretty; }
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 9999px;
-    font-weight: 700;
+    border-radius: 0.75rem;
+    font-weight: 600;
     font-size: 0.9rem;
     padding: 0.75rem 1.4rem;
     transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
@@ -149,14 +148,14 @@ p { text-wrap: pretty; }
   .btn:disabled { opacity: 0.55; pointer-events: none; }
   .btn-primary {
     color: white;
-    background: linear-gradient(135deg, var(--color-sky), var(--color-brand) 45%, var(--color-royal));
+    background: linear-gradient(to right, #e61e4d, #e31c5f 50%, #d70466);
     box-shadow: var(--shadow-glow);
   }
-  .btn-primary:hover { box-shadow: 0 14px 34px -6px rgb(25 81 252 / 0.7); }
+  .btn-primary:hover { box-shadow: none; filter: brightness(0.94); }
   .btn-dark { color: white; background: var(--color-navy); }
-  .btn-dark:hover { background: var(--color-royal); }
+  .btn-dark:hover { background: black; }
   .btn-ghost { background: white; color: var(--color-ink); border: 1px solid var(--color-line); }
-  .btn-ghost:hover { border-color: var(--color-sky); color: var(--color-brand); }
+  .btn-ghost:hover { border-color: var(--color-ink); background: var(--color-surface); }
 
   .chip {
     display: inline-flex;
@@ -172,7 +171,7 @@ p { text-wrap: pretty; }
     white-space: nowrap;
     transition: all 0.15s ease;
   }
-  .chip:hover { border-color: var(--color-sky); }
+  .chip:hover { border-color: var(--color-ink); }
   .chip[data-active="true"] {
     background: var(--color-navy);
     border-color: var(--color-navy);
@@ -181,9 +180,9 @@ p { text-wrap: pretty; }
 
   .field {
     width: 100%;
-    border-radius: 1rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: white;
+    border: 1px solid #b0b0b0;
     padding: 0.8rem 1rem;
     font-size: 0.95rem;
     color: var(--color-ink);
@@ -193,7 +192,7 @@ p { text-wrap: pretty; }
   .field:focus {
     background: white;
     border-color: var(--color-sky);
-    box-shadow: 0 0 0 4px rgb(55 129 252 / 0.15);
+    box-shadow: 0 0 0 4px rgb(227 28 95 / 0.1);
   }
   .field[aria-invalid="true"] { border-color: var(--color-danger); }
   /* filled fields turn white so it's clear what's done */
@@ -233,28 +232,17 @@ p { text-wrap: pretty; }
     mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 48px), transparent);
   }
 
-  .hero-glow {
-    background:
-      radial-gradient(60% 60% at 15% 10%, rgb(203 233 253 / 0.9), transparent 70%),
-      radial-gradient(50% 50% at 90% 0%, rgb(55 129 252 / 0.25), transparent 70%),
-      var(--color-surface);
-  }
-  .navy-glow {
-    background:
-      radial-gradient(60% 80% at 85% 20%, rgb(25 81 252 / 0.55), transparent 70%),
-      radial-gradient(50% 60% at 10% 100%, rgb(55 129 252 / 0.35), transparent 70%),
-      var(--color-navy);
-  }
+  .navy-glow { background: var(--color-navy); }
 }
 
 /* Leaflet price pins */
 .price-pin {
   background: white;
   color: var(--color-ink);
-  font: 700 13px/1 var(--font-display), sans-serif;
+  font: 600 13px/1 var(--font-body), sans-serif;
   padding: 7px 10px;
   border-radius: 9999px;
-  box-shadow: 0 6px 16px -4px rgb(3 25 91 / 0.35);
+  box-shadow: 0 6px 16px -4px rgb(0 0 0 / 0.2);
   border: 1px solid var(--color-line);
   white-space: nowrap;
   transform: translate(-50%, -50%);
@@ -272,4 +260,4 @@ p { text-wrap: pretty; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .sheet-in { animation: sheet-in 0.32s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .rise, .sheet-in { animation: none; } html { scroll-behavior: auto; } }
-.leaflet-tile-pane { filter: grayscale(0.75) brightness(1.04) contrast(0.95) hue-rotate(10deg); }
+.leaflet-tile-pane { filter: grayscale(0.75) brightness(1.04) contrast(0.95); }

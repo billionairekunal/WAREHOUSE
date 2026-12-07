@@ -22,9 +22,9 @@ export function RequestPanel({ l, loggedIn, profileOk, isOwner }: { l: L; logged
   const state = tab === "quote" ? qState : vState;
 
   return (
-    <div id="request" className="card scroll-mt-28 p-5 sm:p-6">
+    <div id="request" className="card !shadow-[var(--shadow-lift)] scroll-mt-28 p-5 sm:p-6">
       <div className="flex items-end justify-between">
-        <p><span className="text-4xl font-extrabold text-navy display">₹{l.rent_psf ?? "—"}</span><span className="text-sm text-muted"> {t("r.perMonth")}</span></p>
+        <p><span className="text-2xl font-semibold">₹{l.rent_psf ?? "—"}</span><span className="text-sm text-muted"> {t("r.perMonth")}</span></p>
         {l.cam_psf ? <p className="text-xs font-semibold text-muted">{t("r.cam", { n: l.cam_psf })}</p> : null}
       </div>
 
@@ -107,7 +107,7 @@ export function RequestPanel({ l, loggedIn, profileOk, isOwner }: { l: L; logged
 function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
   return (
     <div className={`flex justify-between gap-3 ${strong ? "border-t border-line pt-2 font-extrabold text-ink" : "text-muted"}`}>
-      <dt>{k}</dt><dd className={strong ? "text-brand" : "font-semibold text-ink"}>{v}</dd>
+      <dt>{k}</dt><dd className={strong ? "text-ink" : "font-semibold text-ink"}>{v}</dd>
     </div>
   );
 }
