@@ -16,7 +16,7 @@ export function FirebaseInit() {
       if (!(await m.isSupported())) return;
       m.onMessage(m.getMessaging(firebaseApp()), async ({ data }) => {
         const reg = await navigator.serviceWorker.getRegistration();
-        reg?.showNotification(data?.title ?? "Chakan MIDC Force", { body: data?.body, icon: "/favicon.ico", data: { link: data?.link } });
+        reg?.showNotification(data?.title ?? "Urja Logistics", { body: data?.body, icon: "/favicon.ico", data: { link: data?.link } });
       });
     })().catch(() => {}));
   }, []);

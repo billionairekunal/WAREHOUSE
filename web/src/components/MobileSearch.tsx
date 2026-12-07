@@ -59,7 +59,7 @@ export function MobileSearch({ count, base }: { count: number; base?: SearchBase
     .filter(Boolean).join(" · ");
 
   return (
-    <div className="sm:hidden">
+    <div className="relative sm:hidden">
       {/* ---------- One search bar; tapping it starts the step-by-step selection ---------- */}
       <button type="button" onClick={() => { setStep("where"); setOpen(true); }} aria-label={t("ms.where")}
         className="flex w-full items-center justify-center gap-2.5 rounded-full border border-line bg-white px-5 py-3.5 shadow-[0_3px_12px_rgb(0_0_0/0.1)] transition active:scale-[0.98]">

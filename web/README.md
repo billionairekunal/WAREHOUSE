@@ -1,4 +1,4 @@
-# Chakan MIDC Force: web app
+# Urja Logistics: web app
 
 Next.js 16 (App Router) + Tailwind 4 + Supabase. A verified warehouse leasing marketplace.
 

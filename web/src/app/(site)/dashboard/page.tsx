@@ -252,7 +252,7 @@ function RequestsList({ requests, title }: { requests: Offer[]; title: string })
   return (
     <section className="card p-5">
       <h2 className="text-2xl font-extrabold">{title}</h2>
-      <p className="mt-1 text-sm text-muted">Enquiries come from verified companies through Chakan MIDC Force. Our team shares your quote with them and handles the negotiation.</p>
+      <p className="mt-1 text-sm text-muted">Enquiries come from verified companies through Urja Logistics. Our team shares your quote with them and handles the negotiation.</p>
       <ul className="mt-4 divide-y divide-line">
         {requests.map((q) => (
           <li key={q.id} className="py-4">

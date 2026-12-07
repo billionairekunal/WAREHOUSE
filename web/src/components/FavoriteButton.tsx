@@ -30,7 +30,7 @@ export function FavoriteButton({ id, initial = false, className = "", dark = fal
       }}
       className={`grid size-10 place-items-center rounded-full backdrop-blur transition hover:scale-110 ${dark ? "bg-navy/85" : "bg-white/90"} ${className}`}
     >
-      <Heart className={`size-[18px] ${saved ? "fill-coral text-coral" : dark ? "text-white" : "text-ink"}`} />
+      <Heart className={`size-[18px] ${saved ? "pop fill-sky text-sky" : dark ? "text-white" : "text-ink"}`} />
     </button>
   );
 }

@@ -327,7 +327,7 @@ function S({ f, set, e, k, label, opts, fmt, onPick }: P & { opts: string[]; fmt
       <span className="label" id={`${id}-l`}>{label}</span>
       <button type="button" role="combobox" aria-controls={`${id}-list`} onClick={toggle} onKeyDown={keys} aria-haspopup="listbox" aria-expanded={open} aria-labelledby={`${id}-l`} aria-invalid={!!e?.[k]}
         aria-activedescendant={open ? `${id}-${active}` : undefined} data-filled={!!cur}
-        className={`field flex items-center justify-between gap-2 text-left ${open ? "!border-sky !bg-white shadow-[0_0_0_4px_rgb(227_28_95/0.1)]" : ""}`}>
+        className={`field flex items-center justify-between gap-2 text-left ${open ? "!border-sky !bg-white shadow-[0_0_0_4px_rgb(240_67_31/0.14)]" : ""}`}>
         <span className={`truncate ${cur ? "font-semibold" : "text-muted"}`}>{cur ? show(cur) : "Select…"}</span>
         <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${open ? "rotate-180 text-brand" : ""}`} />
       </button>

@@ -255,7 +255,7 @@ const en = {
 
   // warehouse page
   "d.back": "Back to search",
-  "d.verifiedT": "Verified by Chakan MIDC Force",
+  "d.verifiedT": "Verified by Urja Logistics",
   "d.verifiedD": "Site visited, specs measured, documents reviewed",
   "d.reviewT": "Verification in progress",
   "d.reviewD": "Documents are being reviewed by our team",
@@ -658,7 +658,7 @@ const hi: Dict = {
   "saved.signinD": "वेयरहाउस सेव करने और किसी भी डिवाइस पर देखने के लिए साइन इन करें।",
 
   "d.back": "खोज पर वापस",
-  "d.verifiedT": "Chakan MIDC Force द्वारा सत्यापित",
+  "d.verifiedT": "Urja Logistics द्वारा सत्यापित",
   "d.verifiedD": "साइट विज़िट हुई, स्पेसिफ़िकेशन नापे गए, दस्तावेज़ जाँचे गए",
   "d.reviewT": "सत्यापन जारी है",
   "d.reviewD": "हमारी टीम दस्तावेज़ों की जाँच कर रही है",
@@ -1056,7 +1056,7 @@ const mr: Dict = {
   "saved.signinD": "वेअरहाऊस सेव्ह करण्यासाठी आणि कोणत्याही डिव्हाइसवर पाहण्यासाठी साइन इन करा.",
 
   "d.back": "शोधाकडे परत",
-  "d.verifiedT": "Chakan MIDC Force द्वारे सत्यापित",
+  "d.verifiedT": "Urja Logistics द्वारे सत्यापित",
   "d.verifiedD": "साइट भेट झाली, माहिती मोजली, कागदपत्रे तपासली",
   "d.reviewT": "सत्यापन सुरू आहे",
   "d.reviewD": "आमची टीम कागदपत्रे तपासत आहे",

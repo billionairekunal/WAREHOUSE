@@ -1,30 +1,30 @@
 @import "tailwindcss";
 
-/* Clean white palette with one warm pink-red accent. Token names are kept from the old blue theme,
-   so every page (dashboard, admin, forms) picks up the new colours. Old values: docs/old-front-page/globals.css */
+/* Urja palette: white and concrete ground, Night Ink text, Flame accent, Marigold "sky". Errors are crimson so they
+   never look like the brand colour. Token names are kept from the old blue theme, so every page picks these up. Old values: docs/old-front-page/globals.css */
 @theme inline {
-  --color-navy: #222222;   /* dark surfaces, selected states */
-  --color-royal: #d70466;  /* gradient end */
-  --color-brand: #e31c5f;  /* main accent: buttons, links */
-  --color-sky: #ff385c;    /* bright accent: hearts, logo, focus */
-  --color-ice: #f7f7f7;
-  --color-ink: #222222;
-  --color-muted: #6a6a6a;
-  --color-line: #dddddd;
-  --color-surface: #f7f7f7;
-  --color-success: #008a05;
-  --color-warn: #b45309;
-  --color-danger: #c13515;
-  --color-lime: #ffe4ea;   /* soft accent background */
-  --color-lime-deep: #ffd0da;
-  --color-coral: #ff385c;
-  --color-amber: #b45309;
-  --color-violet: #222222;
-  --color-mint: #008a05;
+  --color-navy: #17151c;   /* dark surfaces, selected states */
+  --color-royal: #a82a0a;  /* dark flame: text on tints, hover */
+  --color-brand: #cf360f;  /* flame, deep enough for white text: buttons, links */
+  --color-sky: #f0431f;    /* Urja Flame: logo, hearts, focus */
+  --color-ice: #fff1e6;
+  --color-ink: #17151c;
+  --color-muted: #6b6570;
+  --color-line: #e3ded7;
+  --color-surface: #f6f3ee;
+  --color-success: #0b7a4b;
+  --color-warn: #8f5200;
+  --color-danger: #c0143c;
+  --color-lime: #ffe2a3;   /* soft accent background */
+  --color-lime-deep: #ffb21a;  /* Marigold */
+  --color-coral: #c0143c;
+  --color-amber: #8f5200;
+  --color-violet: #17151c;
+  --color-mint: #0b7a4b;
   --color-bg: #ffffff;
 
   --font-sans: var(--font-body), var(--font-deva);
-  --font-display: var(--font-body), var(--font-deva);
+  --font-display: var(--font-head), var(--font-deva);
   --font-serif: var(--font-body), var(--font-deva);
   --font-weight-bold: 600;
   --font-weight-extrabold: 600;
@@ -59,12 +59,12 @@ body {
 /* Big, tight display headings everywhere (base layer so utilities can override) */
 @layer base {
 h1, h2, h3, .display {
-  font-family: var(--font-body), var(--font-deva), sans-serif;
+  font-family: var(--font-head), var(--font-deva), sans-serif;
   letter-spacing: -0.015em;
   line-height: 1.2;
   text-wrap: balance;
 }
-h1, h2, h3 { font-weight: 600; }
+h1, h2, h3 { font-weight: 700; }
 p { text-wrap: pretty; }
 
 }
@@ -121,7 +121,7 @@ p { text-wrap: pretty; }
     border: 1px solid rgb(255 255 255 / 0.65);
   }
   .glass-dark {
-    background: rgb(34 34 34 / 0.7);
+    background: rgb(23 21 28 / 0.7);
     backdrop-filter: blur(18px) saturate(1.4);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
     border: 1px solid rgb(255 255 255 / 0.14);
@@ -148,10 +148,10 @@ p { text-wrap: pretty; }
   .btn:disabled { opacity: 0.55; pointer-events: none; }
   .btn-primary {
     color: white;
-    background: linear-gradient(to right, #e61e4d, #e31c5f 50%, #d70466);
+    background: var(--color-brand);
     box-shadow: var(--shadow-glow);
   }
-  .btn-primary:hover { box-shadow: none; filter: brightness(0.94); }
+  .btn-primary:hover { background: var(--color-royal); }
   .btn-dark { color: white; background: var(--color-navy); }
   .btn-dark:hover { background: black; }
   .btn-ghost { background: white; color: var(--color-ink); border: 1px solid var(--color-line); }
@@ -182,7 +182,7 @@ p { text-wrap: pretty; }
     width: 100%;
     border-radius: 0.75rem;
     background: white;
-    border: 1px solid #b0b0b0;
+    border: 1px solid #a9a3ab;
     padding: 0.8rem 1rem;
     font-size: 0.95rem;
     color: var(--color-ink);
@@ -192,7 +192,7 @@ p { text-wrap: pretty; }
   .field:focus {
     background: white;
     border-color: var(--color-sky);
-    box-shadow: 0 0 0 4px rgb(227 28 95 / 0.1);
+    box-shadow: 0 0 0 4px rgb(240 67 31 / 0.14);
   }
   .field[aria-invalid="true"] { border-color: var(--color-danger); }
   /* filled fields turn white so it's clear what's done */
@@ -259,5 +259,58 @@ p { text-wrap: pretty; }
 .rise { animation: rise 0.6s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .sheet-in { animation: sheet-in 0.32s cubic-bezier(.2,.8,.2,1) both; }
-@media (prefers-reduced-motion: reduce) { .rise, .sheet-in { animation: none; } html { scroll-behavior: auto; } }
 .leaflet-tile-pane { filter: grayscale(0.75) brightness(1.04) contrast(0.95); }
+
+/* ---------- Urja motion ---------- */
+/* Logo: the sun rises, then the shutter bars unroll one by one; hover replays it */
+@keyframes sun-up { from { opacity: 0; transform: translateY(45%); } }
+@keyframes shutter { from { opacity: 0; transform: scaleY(0); } }
+.sun-mark path { transform-box: fill-box; transform-origin: top; animation: shutter 0.4s cubic-bezier(.2,.8,.2,1) both; }
+.sun-mark path:first-child { animation-name: sun-up; }
+.sun-mark path:nth-child(2) { animation-delay: 0.22s; }
+.sun-mark path:nth-child(3) { animation-delay: 0.34s; }
+.sun-mark path:nth-child(4) { animation-delay: 0.46s; }
+@keyframes shutter-again { 0%, 100% { transform: none; } 45% { transform: scaleY(0); } }
+@media (hover: hover) {
+  a:hover > .sun-mark path:not(:first-child) { animation-name: shutter-again; animation-duration: 0.6s; }
+}
+/* Loader: the same bars open and close; waits 0.4s so quick page loads never flash it */
+@keyframes shutter-loop { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.12); } }
+@keyframes appear { from { opacity: 0; } }
+.sun-loader { animation: appear 0.2s 0.4s both; }
+.sun-loader .sun-mark path { animation: shutter-loop 1.2s ease-in-out infinite; }
+.sun-loader .sun-mark path:first-child { animation: none; }
+
+/* Home band: a sun rising behind the search bar, its foot sliced by shutter lines that dissolve into the page */
+.sunrise { position: relative; background: var(--color-lime-deep); padding-bottom: 4.5rem; }
+.sunrise-art { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.sunrise-art::before {
+  content: ""; position: absolute; left: 50%; bottom: -92%; height: 184%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--color-sky); translate: -50% 0; animation: sunrise 1.3s cubic-bezier(.16,.8,.24,1) both;
+}
+.sunrise-art::after {
+  content: ""; position: absolute; inset: auto 0 -1px; height: 47px; transform-origin: bottom;
+  background: linear-gradient(to bottom, white 3px, transparent 3px 16px, white 16px 22px, transparent 22px 32px, white 32px 40px, transparent 40px 46px, white 46px);
+  animation: shutter 0.8s 0.25s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes sunrise { from { transform: translateY(40%); } }
+
+/* Listing photos ease closer on hover; a saved heart pops */
+@media (hover: hover) {
+  .photo-zoom img { transition: scale 0.6s cubic-bezier(.2,.7,.2,1); }
+  a:hover > .photo-zoom img { scale: 1.04; }
+}
+@keyframes pop { 40% { transform: scale(1.35); } 70% { transform: scale(0.9); } }
+.pop { animation: pop 0.35s ease-out; }
+/* Category underline slides open */
+@keyframes underline-in { from { transform: scaleX(0); } }
+.underline-in::after {
+  content: ""; position: absolute; inset: auto 0 -2px; height: 3px; border-radius: 3px 3px 0 0;
+  background: var(--color-sky); animation: underline-in 0.3s cubic-bezier(.2,.8,.2,1);
+}
+:focus-visible { outline-color: var(--color-sky); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

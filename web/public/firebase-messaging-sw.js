@@ -7,7 +7,7 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
   const d = payload.data || {};
-  self.registration.showNotification(d.title || "Chakan MIDC Force", {
+  self.registration.showNotification(d.title || "Urja Logistics", {
     body: d.body || "",
     icon: "/favicon.ico",
     data: { link: d.link || "/dashboard" },

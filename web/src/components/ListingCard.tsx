@@ -18,7 +18,7 @@ export async function ListingCard({ l, saved = false, priority = false }: { l: C
 
   return (
     <Link href={`/warehouse/${l.id}`} className="block rounded-2xl outline-offset-4">
-      <div className="relative aspect-[20/19] overflow-hidden rounded-2xl bg-surface">
+      <div className="photo-zoom relative aspect-[20/19] overflow-hidden rounded-2xl bg-surface">
         <PhotoStrip photos={l.photos} name={l.name} priority={priority}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">

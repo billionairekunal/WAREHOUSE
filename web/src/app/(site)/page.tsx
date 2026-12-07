@@ -25,15 +25,18 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <>
       <main>
         <h1 className="sr-only">{t("home.available")} {t("home.rightNow")}</h1>
-        <div className="px-4 pt-4 sm:px-6 sm:pt-5">
+        <div className="sunrise px-4 pt-5 sm:px-6 sm:pt-9">
+          <div className="sunrise-art" aria-hidden />
           <HeroSearch key={JSON.stringify(filters)} count={listings.length} base={filters} />
         </div>
-        <div className="mt-2"><CategoryBar type={filters.type} flex={!!filters.flex} /></div>
+        <CategoryBar type={filters.type} flex={!!filters.flex} />
 
         <section className="mx-auto max-w-[1760px] px-4 pb-10 pt-6 sm:px-6 lg:px-10">
           {listings.length ? (
             <div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {listings.map((l, i) => <ListingCard key={l.id} l={l} saved={saved.has(l.id)} priority={i < 4} />)}
+              {listings.map((l, i) => (
+                <div key={l.id} className="rise" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}><ListingCard l={l} saved={saved.has(l.id)} priority={i < 4} /></div>
+              ))}
             </div>
           ) : (
             <div className="grid place-items-center py-20 text-center">
