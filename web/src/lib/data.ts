@@ -19,6 +19,7 @@ export const STORAGE_TYPES: { name: string; short: string; icon: LucideIcon; tin
 ];
 
 export const MICRO_MARKETS = [
+  "Nanekarwadi (Chakan)",
   "Chakan MIDC Phase I", "Chakan MIDC Phase II", "Chakan MIDC Phase III", "Chakan MIDC Phase IV",
   "Mahalunge", "Kuruli", "Talegaon MIDC", "Bhosari MIDC", "Ranjangaon MIDC", "Sanaswadi",
   "Hinjewadi", "Pimpri-Chinchwad", "Wagholi", "Lonikand",
@@ -29,7 +30,7 @@ export const MICRO_MARKETS = [
  * coordinates: a fixed point per area cannot give away where any one building is.
  */
 export const AREA_CENTRE: Record<string, [number, number]> = {
-  "Chakan MIDC Phase I": [18.76, 73.85], "Chakan MIDC Phase II": [18.76, 73.81], "Chakan MIDC Phase III": [18.77, 73.79],
+  "Nanekarwadi (Chakan)": [18.75, 73.85], "Chakan MIDC Phase I": [18.76, 73.85], "Chakan MIDC Phase II": [18.76, 73.81], "Chakan MIDC Phase III": [18.77, 73.79],
   "Chakan MIDC Phase IV": [18.79, 73.77], "Mahalunge": [18.74, 73.82], "Kuruli": [18.72, 73.86], "Talegaon MIDC": [18.75, 73.69],
   "Bhosari MIDC": [18.64, 73.83], "Ranjangaon MIDC": [18.77, 74.26], "Sanaswadi": [18.67, 74.06], "Hinjewadi": [18.59, 73.74],
   "Pimpri-Chinchwad": [18.63, 73.8], "Wagholi": [18.58, 73.98], "Lonikand": [18.62, 74.03],

@@ -11,12 +11,13 @@ export const findListings = unstable_cache(async (f: Record<string, string>) => 
   else if (p("market")) q = q.ilike("micro_market", `%${p("market").replace(/[%_,()]/g, "")}%`);
   // free text: match name, area or type, never the private address (strip characters that would break the filter syntax)
   const text = p("q").replace(/[%_,().*"\:]/g, " ").trim().slice(0, 80);
-  if (text) q = q.or(["name", "micro_market", "primary_type", "city"].map((c) => `${c}.ilike.%${text}%`).join(","));
+  if (MICRO_MARKETS.includes(p("q"))) q = q.eq("micro_market", p("q"));
+  else if (text) q = q.or(["name", "micro_market", "primary_type", "city"].map((c) => `${c}.ilike.%${text}%`).join(","));
   if (p("area")) q = q.gte("area_available", Number(p("area")) || 0);
   if (p("max_rent")) q = q.lte("rent_psf", Number(p("max_rent")) || 0);
   if (p("min_height")) q = q.gte("clear_height_m", Number(p("min_height")) || 0);
   if (p("min_docks")) q = q.gte("docks", Number(p("min_docks")) || 0);
-  if (p("from")) q = q.lte("available_from", p("from"));
+  if (/^d{4}-d{2}-d{2}$/.test(p("from"))) q = q.or(`available_from.is.null,available_from.lte.${p("from")}`); // no date given: ask us
   if (p("midc")) q = q.eq("inside_midc", true);
   if (p("verified")) q = q.eq("verified", true);
   if (p("flex")) q = q.eq("flex_enabled", true);

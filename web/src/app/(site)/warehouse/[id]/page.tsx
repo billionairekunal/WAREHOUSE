@@ -63,7 +63,12 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
     { icon: Gauge, k: t("d.floorLoad"), v: l.floor_load_mt ? `${l.floor_load_mt} MT/sqm` : "—", c: "bg-surface text-ink" },
     { icon: Plug, k: t("d.power"), v: l.power_kva ? `${l.power_kva} KVA` : "—", c: "bg-surface text-ink" },
     { icon: Layers, k: t("d.flooring"), v: l.flooring ?? "—", c: "bg-surface text-ink" },
-  ];
+    // an amenity written "Label: value" is shown as a spec tile
+    ...l.amenities.filter((a) => a.includes(": ")).map((a) => { const [k, ...v] = a.split(": "); return { icon: CheckCircle2, k, v: v.join(": "), c: "bg-surface text-ink" }; }),
+  ].filter((s) => s.v !== "—"); // details we don't have yet are left out
+  const amenities = l.amenities.filter((a) => !a.includes(": "));
+  const nearby = ([[Route, t("d.highway"), l.dist_highway_km], [Plane, t("d.airport"), l.dist_airport_km], [TrainFront, t("d.railway"), l.dist_railway_km], [Car, t("d.road"), l.road_width_ft, "ft"]] as const)
+    .filter(([, , v]) => v != null);
 
   const details: [string, string | number | null | undefined][] = [
     [t("d.kBuilding"), l.building_type], [t("d.kGrade"), l.grade], [t("d.kTotal"), sqft(l.area_total)],
@@ -91,11 +96,11 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
 
         <div className="mt-8 grid gap-8 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_400px]">
           <div className="min-w-0">
-            <h2 className="text-xl">{[l.grade && t("d.grade", { g: l.grade }), l.building_type, l.micro_market].filter(Boolean).join(" · ")}</h2>
-            <p className="mt-1 text-muted">{l.storage_types.map(typeLabel).join(" · ")}</p>
+            {(l.grade || l.building_type) && <h2 className="text-xl">{[l.grade && t("d.grade", { g: l.grade }), l.building_type, l.micro_market].filter(Boolean).join(" · ")}</h2>}
+            {l.storage_types.length > 0 && <p className="mt-1 text-muted">{l.storage_types.map(typeLabel).join(" · ")}</p>}
 
-            {/* Trust bar */}
-            <div className="mt-6 flex items-center justify-between gap-3 border-y border-line py-5">
+            {/* Trust bar: only once checked, or to its owner while in review */}
+            {(l.verified || l.status !== "live") && <div className="mt-6 flex items-center justify-between gap-3 border-y border-line py-5">
               <div className="flex items-center gap-3">
                 <span className={`grid size-11 place-items-center rounded-2xl ${l.verified ? "bg-success/15 text-success" : "bg-warn/15 text-warn"}`}>
                   {l.verified ? <ShieldCheck className="size-5" /> : <ShieldAlert className="size-5" />}
@@ -106,7 +111,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
                 </div>
               </div>
               <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold ${l.verified ? "bg-mint/10 text-mint" : "bg-amber/15 text-amber"}`}>{l.verified ? <><BadgeCheck className="size-4" /> {t("c.verified")}</> : t("c.review")}</span>
-            </div>
+            </div>}
 
             {/* Spec tiles */}
             <section className="mt-8">
@@ -153,29 +158,28 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
               </dl>
             </section>
 
-            {l.amenities.length > 0 && (
+            {amenities.length > 0 && (
               <section className="mt-8">
                 <h2 className="text-xl">{t("d.amenities")}</h2>
                 <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {l.amenities.map((a) => <li key={a} className="flex items-center gap-2 text-sm font-semibold"><CheckCircle2 className="size-4 text-success" />{a}</li>)}
+                  {amenities.map((a) => <li key={a} className="flex items-center gap-2 text-sm font-semibold"><CheckCircle2 className="size-4 text-success" />{a}</li>)}
                 </ul>
               </section>
             )}
 
             <section className="mt-8">
               <h2 className="text-xl">{t("d.location")}</h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-4">
-                {[[Route, t("d.highway"), l.dist_highway_km], [Plane, t("d.airport"), l.dist_airport_km], [TrainFront, t("d.railway"), l.dist_railway_km], [Car, t("d.road"), l.road_width_ft]].map(([Icon, k, v], n) => {
-                  const I = Icon as typeof Route;
-                  return (
-                    <div key={k as string} className="rounded-xl border border-line p-4">
+              {nearby.length > 0 && (
+                <div className="mt-4 grid gap-3 sm:grid-cols-4">
+                  {nearby.map(([I, k, v, ft]) => (
+                    <div key={k} className="rounded-xl border border-line p-4">
                       <I className="size-5" />
-                      <p className="mt-2 text-xs font-semibold text-muted">{k as string}</p>
-                      <p className="font-extrabold">{v != null ? n === 3 ? `${v} ft` : `~${Math.max(1, Math.round(Number(v)))} km` : "—"}</p>
+                      <p className="mt-2 text-xs font-semibold text-muted">{k}</p>
+                      <p className="font-extrabold">{ft ? `${v} ft` : `~${Math.max(1, Math.round(Number(v)))} km`}</p>
                     </div>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
+              )}
               {l.landmarks.length > 0 && (
                 <p className="mt-4 text-sm text-muted">{t("d.near")} <b className="text-ink">{l.landmarks.join(" · ")}</b></p>
               )}
@@ -193,7 +197,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
           <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <RequestPanel loggedIn={!!user} profileOk={profileDone(profile)} isOwner={user?.id === l.owner_id}
               l={{ id: l.id, rent_psf: l.rent_psf, cam_psf: l.cam_psf, deposit_months: l.deposit_months, lock_in_months: l.lock_in_months, escalation_pct: l.escalation_pct, area_available: l.area_available, area_min: l.area_min }} />
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted"><Warehouse className="size-3.5" /> {t("d.listed", { d: date(l.created_at) })} · <CalendarDays className="size-3.5" /> {t("d.availableOn", { d: date(l.available_from) })}</p>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted"><Warehouse className="size-3.5" /> {t("d.listed", { d: date(l.created_at) })}{l.available_from && <> · <CalendarDays className="size-3.5" /> {t("d.availableOn", { d: date(l.available_from) })}</>}</p>
           </aside>
         </div>
 

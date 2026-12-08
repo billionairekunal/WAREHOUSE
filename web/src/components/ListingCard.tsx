@@ -14,15 +14,15 @@ export async function ListingCard({ l, saved = false, priority = false }: { l: C
     l.clear_height_m != null && `${l.clear_height_m} m`,
     l.docks != null && `${l.docks} ${t("c.docks").toLowerCase()}`,
   ].filter(Boolean).join(" · ");
-  const badge = l.verified ? t("c.verified") : t("c.review");
+  const badge = [l.verified && t("c.verified"), l.flex_enabled && t("c.flex")].filter(Boolean).join(" · ");
 
   return (
     <Link href={`/warehouse/${l.id}`} className="block rounded-2xl outline-offset-4">
       <div className="photo-zoom relative aspect-[20/19] overflow-hidden rounded-2xl bg-surface">
         <PhotoStrip photos={l.photos} name={l.name} priority={priority}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 512px" />
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
-          <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ink shadow-sm">{l.flex_enabled ? `${badge} · ${t("c.flex")}` : badge}</span>
+          {badge ? <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ink shadow-sm">{badge}</span> : <span />}
           <FavoriteButton id={l.id} initial={saved} className="pointer-events-auto" />
         </div>
       </div>

@@ -40,7 +40,7 @@ export function RequestPanel({ l, loggedIn, profileOk, isOwner }: { l: L; logged
           <Row k={t("r.deposit", { n: l.deposit_months ?? 0 })} v={inr(c.deposit)} />
           {l.lock_in_months ? <Row k={t("r.total", { n: l.lock_in_months })} v={inr(c.total)} strong /> : null}
         </dl>
-        <p className="mt-3 flex gap-1.5 text-[11px] text-muted"><Info className="size-3.5 shrink-0" /> {t("r.estimate", { n: l.escalation_pct ?? 0 })}</p>
+        <p className="mt-3 flex gap-1.5 text-[11px] text-muted"><Info className="size-3.5 shrink-0" /> {l.escalation_pct ? t("r.estimate", { n: l.escalation_pct }) : t("r.estimatePlain")}</p>
       </div>
 
       {isOwner ? (
