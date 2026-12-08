@@ -24,7 +24,7 @@ export function RequestPanel({ l, loggedIn, profileOk, isOwner }: { l: L; logged
   return (
     <div id="request" className="card !shadow-[var(--shadow-lift)] scroll-mt-28 p-5 sm:p-6">
       <div className="flex items-end justify-between">
-        <p><span className="text-2xl font-semibold">₹{l.rent_psf ?? "—"}</span><span className="text-sm text-muted"> {t("r.perMonth")}</span></p>
+        <p>{l.rent_psf ? <><span className="text-2xl font-semibold">₹{l.rent_psf}</span><span className="text-sm text-muted"> {t("r.perMonth")}</span></> : <span className="text-2xl font-semibold">{t("c.onRequest")}</span>}</p>
         {l.cam_psf ? <p className="text-xs font-semibold text-muted">{t("r.cam", { n: l.cam_psf })}</p> : null}
       </div>
 
@@ -33,14 +33,14 @@ export function RequestPanel({ l, loggedIn, profileOk, isOwner }: { l: L; logged
         <label className="label" htmlFor="area-calc">{t("r.area")}</label>
         <input id="area-calc" type="number" min={l.area_min ?? 0} max={l.area_available ?? undefined} step={500}
           value={area} onChange={(e) => setArea(Number(e.target.value))} className="field !bg-white" />
-        <dl className="mt-4 space-y-2 text-sm">
+        {l.rent_psf ? <><dl className="mt-4 space-y-2 text-sm">
           <Row k={t("r.rentCam")} v={inr(c.base)} />
           <Row k={t("r.gst")} v={inr(c.gst)} />
           <Row k={t("r.monthly")} v={inr(c.monthly)} strong />
           <Row k={t("r.deposit", { n: l.deposit_months ?? 0 })} v={inr(c.deposit)} />
           {l.lock_in_months ? <Row k={t("r.total", { n: l.lock_in_months })} v={inr(c.total)} strong /> : null}
         </dl>
-        <p className="mt-3 flex gap-1.5 text-[11px] text-muted"><Info className="size-3.5 shrink-0" /> {l.escalation_pct ? t("r.estimate", { n: l.escalation_pct }) : t("r.estimatePlain")}</p>
+        <p className="mt-3 flex gap-1.5 text-[11px] text-muted"><Info className="size-3.5 shrink-0" /> {l.escalation_pct ? t("r.estimate", { n: l.escalation_pct }) : t("r.estimatePlain")}</p></> : null}
       </div>
 
       {isOwner ? (

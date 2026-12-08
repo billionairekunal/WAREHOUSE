@@ -236,6 +236,7 @@ const en = {
 
   // listing card
   "c.verified": "Verified",
+  "c.onRequest": "Price on request",
   "c.review": "In review",
   "c.flex": "Flex",
   "c.sqft": "Sq ft",
@@ -647,6 +648,7 @@ const hi: Dict = {
   "map.pinch": "ज़ूम के लिए दो उंगलियों से पिंच करें",
 
   "c.verified": "सत्यापित",
+  "c.onRequest": "कीमत पूछें",
   "c.review": "जाँच जारी",
   "c.flex": "फ्लेक्स",
   "c.sqft": "Sq ft",
@@ -1052,6 +1054,7 @@ const mr: Dict = {
   "map.pinch": "झूमसाठी दोन बोटांनी पिंच करा",
 
   "c.verified": "सत्यापित",
+  "c.onRequest": "किंमत विचारा",
   "c.review": "तपासणी सुरू",
   "c.flex": "फ्लेक्स",
   "c.sqft": "Sq ft",

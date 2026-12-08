@@ -41,7 +41,7 @@ const load = cache(async (id: string) => {
 
 export async function generateMetadata({ params }: PageProps<"/warehouse/[id]">): Promise<Metadata> {
   const r = await load((await params).id);
-  return r?.l ? { title: `${r.l.name}, ${r.l.micro_market}`, description: r.l.description ?? undefined } : {};
+  return r?.l ? { title: `${r.l.name}, ${r.l.micro_market ?? r.l.city}`, description: r.l.description ?? undefined } : {};
 }
 
 export default async function WarehousePage({ params }: PageProps<"/warehouse/[id]">) {
@@ -227,7 +227,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
 
       {/* Mobile sticky CTA */}
       <div className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-3 border-t border-line bg-white px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
-        <p className="leading-none"><span className="text-[11px] font-semibold text-muted">{t("d.price")}</span><br /><b className="text-xl font-semibold">₹{l.rent_psf}</b><span className="text-xs font-semibold text-muted"> {t("c.perMo")}</span></p>
+        <p className="leading-none"><span className="text-[11px] font-semibold text-muted">{t("d.price")}</span><br />{l.rent_psf ? <><b className="text-xl font-semibold">₹{l.rent_psf}</b><span className="text-xs font-semibold text-muted"> {t("c.perMo")}</span></> : <b className="text-lg font-semibold">{t("c.onRequest")}</b>}</p>
         <a href="#request" className="btn btn-primary !px-7 !py-3.5">{t("d.getQuote")}</a>
       </div>
       <Footer />

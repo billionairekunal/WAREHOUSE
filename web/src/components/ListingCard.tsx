@@ -30,7 +30,7 @@ export async function ListingCard({ l, saved = false, priority = false }: { l: C
         <h3 className="truncate text-[15px] font-semibold tracking-normal" title={l.name}>{l.name}</h3>
         <p className="mt-0.5 truncate text-muted">{[l.micro_market, l.city].filter(Boolean).join(", ")}</p>
         <p className="truncate text-muted">{specs}</p>
-        <p className="mt-1.5"><span className="font-semibold">₹{l.rent_psf ?? "—"}</span> <span className="text-muted">{t("c.perMo")}</span></p>
+        <p className="mt-1.5">{l.rent_psf ? <><span className="font-semibold">₹{l.rent_psf}</span> <span className="text-muted">{t("c.perMo")}</span></> : <span className="font-semibold">{t("c.onRequest")}</span>}</p>
       </div>
     </Link>
   );
