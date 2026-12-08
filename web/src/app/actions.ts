@@ -218,6 +218,11 @@ export async function ownerVisit(id: string, status: "available" | "unavailable"
 }
 
 // ---------- listings ----------
+/** Takes phone numbers, emails and web links out of public text, so enquiries come through us. */
+const noContact = (s: unknown) => typeof s !== "string" ? s : s
+  .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "").replace(/(?:https?:\/\/|www\.)\S+/gi, "")
+  .replace(/(?<!\d)(?:\+?91[\s-]*|0)?[6-9](?:[\s.-]?\d){9}(?!\d)/g, "").replace(/ {2,}/g, " ").trim();
+
 export type ListingInput = Record<string, unknown> & { id?: string; name: string };
 
 const LISTING_COLUMNS = new Set([
@@ -236,6 +241,8 @@ export async function saveListing(input: ListingInput, submit: boolean): Promise
 
   const row: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(input)) if (LISTING_COLUMNS.has(k)) row[k] = v === "" ? null : v;
+  for (const k of ["name", "description"]) if (k in row) row[k] = noContact(row[k]);
+  if (!row.name) return { ok: false, error: "Give the warehouse a name without phone numbers or links." };
   row.status = submit ? "submitted" : "draft";
 
   const res = input.id

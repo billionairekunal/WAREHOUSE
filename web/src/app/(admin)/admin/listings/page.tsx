@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, ExternalLink, ShieldOff, Trash2 } from "lucide-react";
-import { requireAdminPage } from "@/lib/admin";
+import { requireAdminPage, serviceClient } from "@/lib/admin";
 import { img, sqft } from "@/lib/data";
 import { deleteListing, setListingStatus, setVerified } from "../actions";
 import { ActionButton, StatusSelect, TableFilters } from "../ui";
@@ -12,16 +12,17 @@ export const metadata: Metadata = { title: "Listings" };
 const STATUSES = ["submitted", "live", "paused", "leased", "rejected", "draft"] as const;
 
 type Row = {
-  id: string; name: string; micro_market: string | null; status: string; verified: boolean; rent_psf: number | null;
+  id: string; name: string; micro_market: string | null; address: string | null; pincode: string | null; lat: number | null; lng: number | null; status: string; verified: boolean; rent_psf: number | null;
   area_available: number | null; photos: string[]; updated_at: string; owner: { full_name: string | null; company_name: string | null } | null;
 };
 
 export default async function AdminListings({ searchParams }: PageProps<"/admin/listings">) {
-  const { supabase } = await requireAdminPage();
+  await requireAdminPage();
   const sp = await searchParams;
   const status = str(sp.status), q = safeSearch(str(sp.q));
-  let query = supabase.from("listings")
-    .select("id,name,micro_market,status,verified,rent_psf,area_available,photos,updated_at,owner:profiles!listings_owner_id_fkey(full_name,company_name)")
+  // exact address is a private column: server key only, after the admin check above
+  let query = serviceClient().from("listings")
+    .select("id,name,micro_market,address,pincode,lat,lng,status,verified,rent_psf,area_available,photos,updated_at,owner:profiles!listings_owner_id_fkey(full_name,company_name)")
     .order("updated_at", { ascending: false }).limit(200);
   if (status) query = query.eq("status", status);
   if (q) query = query.or(`name.ilike.%${q}%,micro_market.ilike.%${q}%,address.ilike.%${q}%`);
@@ -45,7 +46,8 @@ export default async function AdminListings({ searchParams }: PageProps<"/admin/
                       <div className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-ice">
                         {l.photos[0] && <Image src={img(l.photos[0], 120)} alt="" fill sizes="48px" className="object-cover" />}
                       </div>
-                      <div className="min-w-0"><p className="max-w-[16rem] truncate font-bold">{l.name || "Untitled draft"}</p><p className="text-xs text-muted">{l.micro_market ?? "—"}</p></div>
+                      <div className="min-w-0"><p className="max-w-[16rem] truncate font-bold">{l.name || "Untitled draft"}</p><p className="text-xs text-muted">{l.micro_market ?? "—"}</p>
+                        <p className="max-w-[16rem] truncate text-xs text-muted" title={l.address ?? ""}>{[l.address, l.pincode].filter(Boolean).join(", ")}{l.lat && <> · <a target="_blank" rel="noreferrer" className="font-bold text-brand" href={`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=17/${l.lat}/${l.lng}`}>Map</a></>}</p></div>
                     </div>
                   </td>
                   <td className="px-4 py-3"><p className="font-semibold">{l.owner?.company_name ?? "Platform sample"}</p><p className="text-xs text-muted">{l.owner?.full_name ?? ""}</p></td>

@@ -13,6 +13,20 @@ import { AMENITIES, LANDMARKS, MICRO_MARKETS, STORAGE_TYPES, img } from "@/lib/d
 
 const PinPicker = dynamic(() => import("./PinPicker"), { ssr: false, loading: () => <div className="h-full animate-pulse bg-ice/40" /> });
 
+/** Redraws a photo as a plain JPEG, which drops the hidden GPS position phones store inside pictures. */
+async function cleanPhoto(file: File): Promise<Blob | null> {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise((done) => c.toBlob(done, "image/jpeg", 0.88));
+  } catch { return null; }
+}
+
 type F = Record<string, unknown> & { id?: string; name: string; storage_types: string[]; landmarks: string[]; amenities: string[]; photos: string[] };
 
 const STEPS = [
@@ -86,8 +100,10 @@ export function Wizard({ userId, initial }: { userId: string; initial?: F }) {
         setMsg({ ok: false, text: `${file.name}: only JPG/PNG/WEBP up to 5 MB` });
         continue;
       }
-      const path = `${userId}/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
-      const { error } = await supabase.storage.from("listing-photos").upload(path, file);
+      const photo = await cleanPhoto(file);
+      if (!photo) { setMsg({ ok: false, text: `${file.name}: could not read this photo` }); continue; }
+      const path = `${userId}/${crypto.randomUUID()}.jpg`;
+      const { error } = await supabase.storage.from("listing-photos").upload(path, photo, { contentType: "image/jpeg" });
       if (error) { setMsg({ ok: false, text: error.message }); continue; }
       urls.push(supabase.storage.from("listing-photos").getPublicUrl(path).data.publicUrl);
     }
@@ -130,8 +146,8 @@ export function Wizard({ userId, initial }: { userId: string; initial?: F }) {
           <div className="grid gap-5 sm:grid-cols-2">
             <T f={f} set={set} e={errors} k="name" label="Warehouse name" ph="e.g. Chakan Phase II Grade-A Park" full />
             <S f={f} set={set} e={errors} k="micro_market" label="Micro-market" opts={MICRO_MARKETS} />
-            <T f={f} set={set} e={errors} k="pincode" label="PIN code" ph="410501" />
-            <T f={f} set={set} e={errors} k="address" label="Address / plot no." ph="Plot A-14, MIDC Phase II, Chakan" full />
+            <T f={f} set={set} e={errors} k="pincode" label="PIN code (private)" ph="410501" />
+            <T f={f} set={set} e={errors} k="address" label="Address / plot no. (private, companies see only the area)" ph="Plot A-14, MIDC Phase II, Chakan" full />
             <S f={f} set={set} e={errors} k="primary_type" label="Primary storage type" opts={STORAGE_TYPES.map((t) => t.name)}
               onPick={(v) => !f.storage_types.includes(v) && set("storage_types", [...f.storage_types, v])} />
             <S f={f} set={set} e={errors} k="building_type" label="Building type" opts={["PEB", "RCC", "Shed", "Open land + shed", "Open land"]} />
@@ -139,7 +155,7 @@ export function Wizard({ userId, initial }: { userId: string; initial?: F }) {
             <N f={f} set={set} e={errors} k="area_available" label="Available area (sq ft)" ph="52000" />
             <N f={f} set={set} e={errors} k="area_min" label="Min. divisible area (sq ft)" ph="15000" />
             <Chips label="Also suitable for" opts={STORAGE_TYPES.map((t) => t.name)} value={f.storage_types} onToggle={(v) => toggleIn("storage_types", v)} />
-            <label className="sm:col-span-2"><span className="label">Description</span>
+            <label className="sm:col-span-2"><span className="label">Description (no address, phone or company name)</span>
               <textarea rows={4} value={(f.description as string) ?? ""} onChange={(e) => set("description", e.target.value)} className="field resize-y"
                 placeholder="Access, docks, clear height, power backup, compliance and ideal use cases." /></label>
           </div>

@@ -3,7 +3,7 @@ import { SearchX } from "lucide-react";
 import Link from "next/link";
 import { getSession } from "@/lib/supabase/server";
 import { findListings } from "@/lib/listings";
-import { type CardListing } from "@/lib/data";
+import { AREA_CENTRE, type CardListing } from "@/lib/data";
 import { ListingCard } from "@/components/ListingCard";
 import { Filters } from "./Filters";
 import { HeroSearch } from "@/components/HeroSearch";
@@ -23,8 +23,12 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const listings = (data ?? []) as CardListing[];
   const saved = new Set((favs.data ?? []).map((f: { listing_id: string }) => f.listing_id));
 
-  const pins = listings.filter((l) => l.lat && l.lng).map((l) => ({
-    id: l.id, lat: l.lat!, lng: l.lng!, label: `₹${l.rent_psf}`, href: `/warehouse/${l.id}`, title: l.name,
+  // one pin per area with its lowest rent; tapping it lists them
+  const perArea = new Map<string, number>();
+  for (const l of listings) if (l.micro_market && AREA_CENTRE[l.micro_market]) perArea.set(l.micro_market, Math.min(perArea.get(l.micro_market) ?? Infinity, l.rent_psf ?? Infinity));
+  const pins = [...perArea].map(([market, rent]) => ({
+    id: market, lat: AREA_CENTRE[market][0], lng: AREA_CENTRE[market][1], label: Number.isFinite(rent) ? `₹${rent}+` : market, title: market,
+    href: `/search?${new URLSearchParams({ ...base, market })}`,
   }));
 
   return (

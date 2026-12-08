@@ -5,7 +5,7 @@ import { Hand } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 import { useT } from "@/lib/i18n/client";
 
-export type Pin = { id: string; lat: number; lng: number; label: string; href?: string; title?: string };
+export type Pin = { id: string; lat: number; lng: number; label: string; href?: string; title?: string; radius?: number };
 
 /**
  * OpenStreetMap + price-pill markers. No API key needed.
@@ -33,17 +33,18 @@ export default function MapView({ pins, zoom = 11, className = "", controls = tr
       map.current = m;
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors",
-        maxZoom: 19,
+        maxZoom: 14, // areas only: no street-level zoom,
       }).addTo(m);
       const valid = pins.filter((p) => p.lat && p.lng);
       valid.forEach((p) => {
+        if (p.radius) L.circle([p.lat, p.lng], { radius: p.radius, color: "#f0431f", weight: 2, fillOpacity: 0.16, interactive: false }).addTo(m);
         const safe = p.label.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`); // labels can be owner-written
         const icon = L.divIcon({ className: "", html: `<span class="price-pin">${safe}</span>`, iconSize: [0, 0] });
         const mk = L.marker([p.lat, p.lng], { icon, title: p.title }).addTo(m);
         if (p.href) mk.on("click", () => (window.location.href = p.href!));
       });
       if (valid.length > 1) m.fitBounds(L.latLngBounds(valid.map((p) => [p.lat, p.lng])), { paddingTopLeft: [50, 70], paddingBottomRight: [50, padBottom] });
-      else if (valid.length === 1) m.setView([valid[0].lat, valid[0].lng], 13);
+      else if (valid.length === 1) m.setView([valid[0].lat, valid[0].lng], 12);
     })();
     return () => {
       cancelled = true;

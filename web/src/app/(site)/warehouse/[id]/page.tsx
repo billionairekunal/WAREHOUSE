@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft, BadgeCheck, Building2, CalendarDays, Car, CheckCircle2, Container, Flame, Gauge, Layers,
+  ArrowLeft, BadgeCheck, Building2, CalendarDays, Car, CheckCircle2, Container, Flame, Gauge, Layers, LockKeyhole,
   MapPin, MoveVertical, Plane, Plug, Route, ShieldAlert, ShieldCheck, Square, TrainFront, Truck, Warehouse, Zap,
 } from "lucide-react";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getSession, profileDone, publicClient } from "@/lib/supabase/server";
-import { CARD_FIELDS, type CardListing, type Listing, sqft } from "@/lib/data";
+import { AREA_CENTRE, CARD_FIELDS, DETAIL_FIELDS, type CardListing, type Listing, sqft } from "@/lib/data";
 import { Gallery } from "./Gallery";
 import { RequestPanel } from "./RequestPanel";
 import { MiniMap } from "./MiniMap";
@@ -21,11 +21,11 @@ import { DATE_LOCALE, TYPE_KEY } from "@/lib/i18n";
 /** A live listing and its similar spaces: public, cached for a minute, refreshed when listings change. */
 const liveListing = unstable_cache(async (id: string) => {
   const db = publicClient();
-  const { data: l } = await db.from("listings").select("*").eq("id", id).eq("status", "live").maybeSingle();
+  const { data: l } = await db.from("listings").select(DETAIL_FIELDS).eq("id", id).eq("status", "live").maybeSingle<Listing>();
   if (!l) return null;
   const { data: similar } = await db.from("listings").select(CARD_FIELDS).eq("status", "live").neq("id", id).overlaps("storage_types", l.storage_types).limit(3);
-  return { l: l as Listing, similar: (similar ?? []) as CardListing[] };
-}, ["listing"], { revalidate: 60, tags: ["listings"] });
+  return { l, similar: (similar ?? []) as CardListing[] };
+}, ["listing-area-only"], { revalidate: 60, tags: ["listings"] });
 
 // shared by generateMetadata and the page, so it runs once per request
 const load = cache(async (id: string) => {
@@ -33,8 +33,8 @@ const load = cache(async (id: string) => {
   const [{ supabase, user, profile }, live] = await Promise.all([getSession(), liveListing(id)]);
   if (live) return { supabase, user, profile, ...live };
   // not live (draft, in review): only its owner or an admin can read it
-  const { data } = await supabase.from("listings").select("*").eq("id", id).maybeSingle();
-  return { supabase, user, profile, l: data as Listing | null, similar: [] as CardListing[] };
+  const { data } = await supabase.from("listings").select(DETAIL_FIELDS).eq("id", id).maybeSingle<Listing>();
+  return { supabase, user, profile, l: data, similar: [] as CardListing[] };
 });
 
 export async function generateMetadata({ params }: PageProps<"/warehouse/[id]">): Promise<Metadata> {
@@ -52,6 +52,9 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
   const typeLabel = (x: string) => (lang !== "en" && TYPE_KEY[x] ? t(TYPE_KEY[x]) : x);
 
   const fav = user ? await supabase.from("favorites").select("listing_id").eq("user_id", user.id).eq("listing_id", l.id).maybeSingle() : { data: null };
+
+  const area = [l.micro_market, l.city].filter(Boolean).join(", ");
+  const centre = AREA_CENTRE[l.micro_market ?? ""];
 
   const specs = [
     { icon: Square, k: t("d.available"), v: sqft(l.area_available), c: "bg-surface text-ink" },
@@ -80,7 +83,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl">{l.name}</h1>
-            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted"><MapPin className="size-4 shrink-0" /> {l.address ?? l.micro_market}</p>
+            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted"><MapPin className="size-4 shrink-0" /> {area}</p>
           </div>
           <FavoriteButton id={l.id} initial={!!fav.data} className="shrink-0 border border-line" />
         </div>
@@ -168,7 +171,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
                     <div key={k as string} className="rounded-xl border border-line p-4">
                       <I className="size-5" />
                       <p className="mt-2 text-xs font-semibold text-muted">{k as string}</p>
-                      <p className="font-extrabold">{v != null ? `${v} ${n === 3 ? "ft" : "km"}` : "—"}</p>
+                      <p className="font-extrabold">{v != null ? n === 3 ? `${v} ft` : `~${Math.max(1, Math.round(Number(v)))} km` : "—"}</p>
                     </div>
                   );
                 })}
@@ -176,16 +179,20 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
               {l.landmarks.length > 0 && (
                 <p className="mt-4 text-sm text-muted">{t("d.near")} <b className="text-ink">{l.landmarks.join(" · ")}</b></p>
               )}
-              {l.lat && l.lng && (
-                <div className="mt-4 h-72 overflow-hidden rounded-[1.75rem] border border-line">
-                  <MiniMap lat={l.lat} lng={l.lng} label={l.name} />
+              <div className="mt-4 overflow-hidden rounded-[1.75rem] border border-line">
+                {centre && <div className="h-72"><MiniMap centre={centre} label={l.micro_market!} /></div>}
+                <div className="flex flex-col gap-4 bg-ice p-5 sm:flex-row sm:items-center">
+                  <span className="tile-icon shrink-0 bg-white text-brand"><LockKeyhole className="size-5" /></span>
+                  <div className="flex-1"><p className="font-bold">{t("d.areaT")}</p><p className="text-sm text-muted">{t("d.areaD")}</p></div>
+                  <a href="#request" className="btn btn-primary">{t("d.areaCta")}</a>
                 </div>
-              )}
+              </div>
             </section>
           </div>
 
           <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-            <RequestPanel l={l} loggedIn={!!user} profileOk={profileDone(profile)} isOwner={user?.id === l.owner_id} />
+            <RequestPanel loggedIn={!!user} profileOk={profileDone(profile)} isOwner={user?.id === l.owner_id}
+              l={{ id: l.id, rent_psf: l.rent_psf, cam_psf: l.cam_psf, deposit_months: l.deposit_months, lock_in_months: l.lock_in_months, escalation_pct: l.escalation_pct, area_available: l.area_available, area_min: l.area_min }} />
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted"><Warehouse className="size-3.5" /> {t("d.listed", { d: date(l.created_at) })} · <CalendarDays className="size-3.5" /> {t("d.availableOn", { d: date(l.available_from) })}</p>
           </aside>
         </div>

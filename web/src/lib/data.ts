@@ -24,6 +24,17 @@ export const MICRO_MARKETS = [
   "Hinjewadi", "Pimpri-Chinchwad", "Wagholi", "Lonikand",
 ];
 
+/**
+ * Public centre of each area, for buyer-facing maps. Deliberately NOT worked out from the warehouses' own
+ * coordinates: a fixed point per area cannot give away where any one building is.
+ */
+export const AREA_CENTRE: Record<string, [number, number]> = {
+  "Chakan MIDC Phase I": [18.76, 73.85], "Chakan MIDC Phase II": [18.76, 73.81], "Chakan MIDC Phase III": [18.77, 73.79],
+  "Chakan MIDC Phase IV": [18.79, 73.77], "Mahalunge": [18.74, 73.82], "Kuruli": [18.72, 73.86], "Talegaon MIDC": [18.75, 73.69],
+  "Bhosari MIDC": [18.64, 73.83], "Ranjangaon MIDC": [18.77, 74.26], "Sanaswadi": [18.67, 74.06], "Hinjewadi": [18.59, 73.74],
+  "Pimpri-Chinchwad": [18.63, 73.8], "Wagholi": [18.58, 73.98], "Lonikand": [18.62, 74.03],
+};
+
 export const LANDMARKS = ["Volkswagen", "Bajaj Auto", "Mahindra", "Mercedes-Benz", "Tata Motors", "IndoSpace"];
 
 export const AMENITIES = [
@@ -40,10 +51,6 @@ export type Listing = {
   name: string;
   city: string;
   micro_market: string | null;
-  address: string | null;
-  pincode: string | null;
-  lat: number | null;
-  lng: number | null;
   primary_type: string | null;
   storage_types: string[];
   building_type: string | null;
@@ -86,11 +93,18 @@ export type Listing = {
 };
 
 export const CARD_FIELDS =
-  "id,name,micro_market,city,primary_type,storage_types,area_available,rent_psf,clear_height_m,docks,verified,photos,lat,lng,flex_enabled,inside_midc,status";
+  "id,name,micro_market,city,primary_type,storage_types,area_available,rent_psf,clear_height_m,docks,verified,photos,flex_enabled,inside_midc,status";
+
+/** Everything a buyer may see of one listing. Never add address, pincode, lat, lng or documents: buyers must enquire for those. */
+export const DETAIL_FIELDS =
+  "id,owner_id,status,rejection_reason,verified,name,city,micro_market,primary_type,storage_types,building_type,area_total,area_available,area_min,description," +
+  "dist_highway_km,dist_airport_km,dist_railway_km,road_width_ft,inside_midc,container_40ft,landmarks,grade,flooring,clear_height_m,eave_height_m," +
+  "floor_load_mt,docks,dock_levelers,truck_parking,office_sqft,amenities,power_kva,power_backup,fire_safety,fire_noc,fire_noc_expiry,rent_psf,cam_psf," +
+  "deposit_months,escalation_pct,lock_in_months,available_from,flex_enabled,flex_rate_pallet,photos,created_at";
 
 export type CardListing = Pick<Listing,
   "id" | "name" | "micro_market" | "city" | "primary_type" | "storage_types" | "area_available" | "rent_psf" |
-  "clear_height_m" | "docks" | "verified" | "photos" | "lat" | "lng" | "flex_enabled" | "inside_midc" | "status">;
+  "clear_height_m" | "docks" | "verified" | "photos" | "flex_enabled" | "inside_midc" | "status">;
 
 export const FALLBACK_PHOTO = "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d";
 

@@ -3,18 +3,20 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getSession, profileDone } from "@/lib/supabase/server";
+import { serviceClient } from "@/lib/admin";
 import { Wizard } from "./Wizard";
 
 export const metadata: Metadata = { title: "List your space" };
 
 export default async function ListSpacePage({ searchParams }: PageProps<"/list-space">) {
-  const { supabase, user, profile } = await getSession();
+  const { user, profile } = await getSession();
   if (!user) redirect("/login?next=/list-space");
   if (!profileDone(profile)) redirect("/onboarding?next=/list-space");
   const id = (await searchParams).id;
   let initial;
   if (typeof id === "string") {
-    const { data } = await supabase.from("listings").select("*").eq("id", id).eq("owner_id", user.id).maybeSingle();
+    // address and map pin are private columns, so the server reads them, for this listing's owner only
+    const { data } = await serviceClient().from("listings").select("*").eq("id", id).eq("owner_id", user.id).maybeSingle();
     if (data) initial = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== null));
   }
 

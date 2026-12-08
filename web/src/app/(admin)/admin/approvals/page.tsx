@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, ExternalLink, Flame, MapPin, ShieldCheck } from "lucide-react";
-import { requireAdminPage } from "@/lib/admin";
+import { requireAdminPage, serviceClient } from "@/lib/admin";
 import { img, sqft } from "@/lib/data";
 import { approveListing, requestChanges } from "../actions";
 import { ActionButton, RequestChanges } from "../ui";
@@ -18,15 +18,16 @@ type Row = {
 };
 
 export default async function Approvals() {
-  const { supabase } = await requireAdminPage();
-  const { data } = await supabase.from("listings")
+  await requireAdminPage();
+  // address and map pin are private columns: only the server key can read them, after the admin check above
+  const { data } = await serviceClient().from("listings")
     .select("id,name,micro_market,address,primary_type,area_available,rent_psf,clear_height_m,docks,power_kva,fire_noc,fire_noc_expiry,photos,lat,lng,updated_at,description,owner:profiles!listings_owner_id_fkey(full_name,company_name,phone)")
     .eq("status", "submitted").order("updated_at");
   const queue = (data ?? []) as unknown as Row[];
 
   return (
     <>
-      <PageHead title="Approvals" sub={`${queue.length} listing${queue.length === 1 ? "" : "s"} waiting. Approve only after the site visit and document check.`} />
+      <PageHead title="Approvals" sub={`${queue.length} listing${queue.length === 1 ? "" : "s"} waiting. Before approving, check that the name, description and photos do not reveal the address, phone or owner.`} />
       {!queue.length && <Empty text="🎉 The queue is clear. New submissions will appear here." />}
       <ul className="space-y-5">
         {queue.map((l) => (
