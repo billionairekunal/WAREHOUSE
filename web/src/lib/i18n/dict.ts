@@ -236,6 +236,9 @@ const en = {
 
   // listing card
   "c.verified": "Verified",
+  "c.forSale": "For sale",
+  "r.enquire": "Send enquiry",
+  "d.shedArea": "Shed area",
   "c.onRequest": "Price on request",
   "c.review": "In review",
   "c.flex": "Flex",
@@ -648,6 +651,9 @@ const hi: Dict = {
   "map.pinch": "ज़ूम के लिए दो उंगलियों से पिंच करें",
 
   "c.verified": "सत्यापित",
+  "c.forSale": "बिक्री के लिए",
+  "r.enquire": "पूछताछ भेजें",
+  "d.shedArea": "शेड एरिया",
   "c.onRequest": "कीमत पूछें",
   "c.review": "जाँच जारी",
   "c.flex": "फ्लेक्स",
@@ -1054,6 +1060,9 @@ const mr: Dict = {
   "map.pinch": "झूमसाठी दोन बोटांनी पिंच करा",
 
   "c.verified": "सत्यापित",
+  "c.forSale": "विक्रीसाठी",
+  "r.enquire": "चौकशी पाठवा",
+  "d.shedArea": "शेड क्षेत्र",
   "c.onRequest": "किंमत विचारा",
   "c.review": "तपासणी सुरू",
   "c.flex": "फ्लेक्स",

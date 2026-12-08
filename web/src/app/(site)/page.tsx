@@ -33,7 +33,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
         <section className="mx-auto max-w-[1760px] px-4 pb-10 pt-6 sm:px-6 lg:px-10">
           {listings.length ? (
-            <div className={listings.length === 1 ? "mx-auto max-w-sm" : listings.length === 2 ? "mx-auto grid max-w-3xl gap-x-6 gap-y-9 sm:grid-cols-2" : "grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}>
+            <div className={listings.length === 1 ? "mx-auto max-w-sm" : listings.length === 2 ? "mx-auto grid max-w-3xl gap-x-6 gap-y-9 sm:grid-cols-2" : listings.length === 3 ? "mx-auto grid max-w-6xl gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}>
               {listings.map((l, i) => (
                 <div key={l.id} className="rise" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}><ListingCard l={l} saved={saved.has(l.id)} priority={i < 4} /></div>
               ))}

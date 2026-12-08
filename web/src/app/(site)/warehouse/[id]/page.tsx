@@ -8,7 +8,7 @@ import {
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getSession, profileDone, publicClient } from "@/lib/supabase/server";
-import { AREA_CENTRE, CARD_FIELDS, DETAIL_FIELDS, type CardListing, type Listing, sqft } from "@/lib/data";
+import { AREA_CENTRE, CARD_FIELDS, DETAIL_FIELDS, type CardListing, type Listing, isSaleEntry, salePrice, sqft } from "@/lib/data";
 import { Gallery } from "./Gallery";
 import { RequestPanel } from "./RequestPanel";
 import { MiniMap } from "./MiniMap";
@@ -58,23 +58,24 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
   const area = [l.micro_market, l.city].filter(Boolean).join(", ");
   const centre = AREA_CENTRE[l.micro_market ?? ""];
 
+  const sale = salePrice(l.amenities);
   const video = parseVideo(videoLink(l.amenities));
 
   const specs = [
-    { icon: Square, k: t("d.available"), v: sqft(l.area_available), c: "bg-surface text-ink" },
+    { icon: Square, k: sale ? t("d.shedArea") : t("d.available"), v: sqft(l.area_available), c: "bg-surface text-ink" },
     { icon: MoveVertical, k: t("d.clearHeight"), v: l.clear_height_m ? `${l.clear_height_m} m` : "—", c: "bg-surface text-ink" },
     { icon: Truck, k: t("d.docks"), v: l.docks != null ? `${l.docks}${l.dock_levelers ? ` ${t("d.levelers")}` : ""}` : "—", c: "bg-surface text-ink" },
     { icon: Gauge, k: t("d.floorLoad"), v: l.floor_load_mt ? `${l.floor_load_mt} MT/sqm` : "—", c: "bg-surface text-ink" },
     { icon: Plug, k: t("d.power"), v: l.power_kva ? `${l.power_kva} KVA` : "—", c: "bg-surface text-ink" },
     { icon: Layers, k: t("d.flooring"), v: l.flooring ?? "—", c: "bg-surface text-ink" },
     // an amenity written "Label: value" is shown as a spec tile
-    ...l.amenities.filter((a) => a.includes(": ") && !isVideoEntry(a)).map((a) => { const [k, ...v] = a.split(": "); return { icon: CheckCircle2, k, v: v.join(": "), c: "bg-surface text-ink" }; }),
+    ...l.amenities.filter((a) => a.includes(": ") && !isVideoEntry(a) && !isSaleEntry(a)).map((a) => { const [k, ...v] = a.split(": "); return { icon: CheckCircle2, k, v: v.join(": "), c: "bg-surface text-ink" }; }),
   ].filter((s) => s.v !== "—"); // details we don't have yet are left out
   const amenities = l.amenities.filter((a) => !a.includes(": "));
   const nearby = ([[Route, t("d.highway"), l.dist_highway_km], [Plane, t("d.airport"), l.dist_airport_km], [TrainFront, t("d.railway"), l.dist_railway_km], [Car, t("d.road"), l.road_width_ft, "ft"]] as const)
     .filter(([, , v]) => v != null);
 
-  const details: [string, string | number | null | undefined][] = [
+  const details = [
     [t("d.kBuilding"), l.building_type], [t("d.kGrade"), l.grade], [t("d.kTotal"), sqft(l.area_total)],
     [t("d.kMin"), sqft(l.area_min)], [t("d.kEave"), l.eave_height_m ? `${l.eave_height_m} m` : null],
     [t("d.kTrucks"), l.truck_parking], [t("d.kOffice"), l.office_sqft ? sqft(l.office_sqft) : null],
@@ -83,7 +84,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
     [t("d.kLockin"), l.lock_in_months ? t("d.months", { n: l.lock_in_months }) : null],
     [t("d.kEscalation"), l.escalation_pct ? t("d.yearly", { n: l.escalation_pct }) : null],
     [t("d.kAvailFrom"), date(l.available_from)],
-  ];
+  ].filter(([, v]) => v != null && v !== "—") as [string, string | number][];
 
   return (
     <>
@@ -129,7 +130,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
 
             {/* Spec tiles */}
             <section className="mt-8">
-              <div className="flex items-end justify-between"><h2 className="text-xl">{t("d.specs")}</h2><a href="#details" className="text-sm font-bold text-muted hover:text-brand">{t("d.viewAll")}</a></div>
+              <div className="flex items-end justify-between"><h2 className="text-xl">{t("d.specs")}</h2>{details.length > 0 && <a href="#details" className="text-sm font-bold text-muted hover:text-brand">{t("d.viewAll")}</a>}</div>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {specs.map(({ icon: Icon, k, v, c }) => (
                   <div key={k} className="rounded-xl border border-line p-4">
@@ -161,16 +162,16 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
               </section>
             )}
 
-            <section className="mt-8">
+            {details.length > 0 && <section className="mt-8">
               <h2 id="details" className="scroll-mt-24 text-xl">{t("d.building")}</h2>
               <dl className="card mt-4 grid gap-x-8 !rounded-3xl p-5 sm:grid-cols-2">
-                {details.filter(([, v]) => v != null && v !== "—").map(([k, v]) => (
+                {details.map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 border-b border-line py-3 text-sm last:border-0 sm:[&:nth-last-child(2)]:border-0">
                     <dt className="text-muted">{k}</dt><dd className="text-right font-bold">{v}</dd>
                   </div>
                 ))}
               </dl>
-            </section>
+            </section>}
 
             {amenities.length > 0 && (
               <section className="mt-8">
@@ -209,7 +210,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
           </div>
 
           <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-            <RequestPanel loggedIn={!!user} profileOk={profileDone(profile)} isOwner={user?.id === l.owner_id}
+            <RequestPanel loggedIn={!!user} profileOk={profileDone(profile)} isOwner={user?.id === l.owner_id} sale={sale}
               l={{ id: l.id, rent_psf: l.rent_psf, cam_psf: l.cam_psf, deposit_months: l.deposit_months, lock_in_months: l.lock_in_months, escalation_pct: l.escalation_pct, area_available: l.area_available, area_min: l.area_min }} />
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted"><Warehouse className="size-3.5" /> {t("d.listed", { d: date(l.created_at) })}{l.available_from && <> · <CalendarDays className="size-3.5" /> {t("d.availableOn", { d: date(l.available_from) })}</>}</p>
           </aside>
@@ -227,8 +228,8 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
 
       {/* Mobile sticky CTA */}
       <div className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-3 border-t border-line bg-white px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
-        <p className="leading-none"><span className="text-[11px] font-semibold text-muted">{t("d.price")}</span><br />{l.rent_psf ? <><b className="text-xl font-semibold">₹{l.rent_psf}</b><span className="text-xs font-semibold text-muted"> {t("c.perMo")}</span></> : <b className="text-lg font-semibold">{t("c.onRequest")}</b>}</p>
-        <a href="#request" className="btn btn-primary !px-7 !py-3.5">{t("d.getQuote")}</a>
+        <p className="leading-none"><span className="text-[11px] font-semibold text-muted">{t("d.price")}</span><br />{sale ? <b className="text-lg font-semibold">{sale}</b> : l.rent_psf ? <><b className="text-xl font-semibold">₹{l.rent_psf}</b><span className="text-xs font-semibold text-muted"> {t("c.perMo")}</span></> : <b className="text-lg font-semibold">{t("c.onRequest")}</b>}</p>
+        <a href="#request" className="btn btn-primary !px-7 !py-3.5">{sale ? t("r.enquire") : t("d.getQuote")}</a>
       </div>
       <Footer />
     </>

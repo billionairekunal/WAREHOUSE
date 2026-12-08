@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type CardListing } from "@/lib/data";
+import { type CardListing, salePrice } from "@/lib/data";
 import { PhotoStrip } from "./PhotoStrip";
 import { FavoriteButton } from "./FavoriteButton";
 import { getT } from "@/lib/i18n/server";
@@ -14,7 +14,8 @@ export async function ListingCard({ l, saved = false, priority = false }: { l: C
     l.clear_height_m != null && `${l.clear_height_m} m`,
     l.docks != null && `${l.docks} ${t("c.docks").toLowerCase()}`,
   ].filter(Boolean).join(" · ");
-  const badge = [l.verified && t("c.verified"), l.flex_enabled && t("c.flex")].filter(Boolean).join(" · ");
+  const sale = salePrice(l.amenities);
+  const badge = [sale && t("c.forSale"), l.verified && t("c.verified"), l.flex_enabled && t("c.flex")].filter(Boolean).join(" · ");
 
   return (
     <Link href={`/warehouse/${l.id}`} className="block rounded-2xl outline-offset-4">
@@ -30,7 +31,7 @@ export async function ListingCard({ l, saved = false, priority = false }: { l: C
         <h3 className="truncate text-[15px] font-semibold tracking-normal" title={l.name}>{l.name}</h3>
         <p className="mt-0.5 truncate text-muted">{[l.micro_market, l.city].filter(Boolean).join(", ")}</p>
         <p className="truncate text-muted">{specs}</p>
-        <p className="mt-1.5">{l.rent_psf ? <><span className="font-semibold">₹{l.rent_psf}</span> <span className="text-muted">{t("c.perMo")}</span></> : <span className="font-semibold">{t("c.onRequest")}</span>}</p>
+        <p className="mt-1.5">{sale ? <span className="font-semibold">{sale}</span> : l.rent_psf ? <><span className="font-semibold">₹{l.rent_psf}</span> <span className="text-muted">{t("c.perMo")}</span></> : <span className="font-semibold">{t("c.onRequest")}</span>}</p>
       </div>
     </Link>
   );

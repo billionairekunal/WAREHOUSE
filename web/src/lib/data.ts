@@ -19,7 +19,7 @@ export const STORAGE_TYPES: { name: string; short: string; icon: LucideIcon; tin
 ];
 
 export const MICRO_MARKETS = [
-  "Nanekarwadi (Chakan)",
+  "Nanekarwadi (Chakan)", "Near Chakan",
   "Chakan MIDC Phase I", "Chakan MIDC Phase II", "Chakan MIDC Phase III", "Chakan MIDC Phase IV",
   "Mahalunge", "Kuruli", "Talegaon MIDC", "Bhosari MIDC", "Ranjangaon MIDC", "Sanaswadi",
   "Hinjewadi", "Pimpri-Chinchwad", "Wagholi", "Lonikand",
@@ -30,7 +30,7 @@ export const MICRO_MARKETS = [
  * coordinates: a fixed point per area cannot give away where any one building is.
  */
 export const AREA_CENTRE: Record<string, [number, number]> = {
-  "Nanekarwadi (Chakan)": [18.75, 73.85], "Chakan MIDC Phase I": [18.76, 73.85], "Chakan MIDC Phase II": [18.76, 73.81], "Chakan MIDC Phase III": [18.77, 73.79],
+  "Nanekarwadi (Chakan)": [18.75, 73.85], "Near Chakan": [18.76, 73.86], "Chakan MIDC Phase I": [18.76, 73.85], "Chakan MIDC Phase II": [18.76, 73.81], "Chakan MIDC Phase III": [18.77, 73.79],
   "Chakan MIDC Phase IV": [18.79, 73.77], "Mahalunge": [18.74, 73.82], "Kuruli": [18.72, 73.86], "Talegaon MIDC": [18.75, 73.69],
   "Bhosari MIDC": [18.64, 73.83], "Ranjangaon MIDC": [18.77, 74.26], "Sanaswadi": [18.67, 74.06], "Hinjewadi": [18.59, 73.74],
   "Pimpri-Chinchwad": [18.63, 73.8], "Wagholi": [18.58, 73.98], "Lonikand": [18.62, 74.03],
@@ -94,7 +94,7 @@ export type Listing = {
 };
 
 export const CARD_FIELDS =
-  "id,name,micro_market,city,primary_type,storage_types,area_available,rent_psf,clear_height_m,docks,verified,photos,flex_enabled,inside_midc,status";
+  "id,name,micro_market,city,primary_type,storage_types,area_available,rent_psf,clear_height_m,docks,verified,photos,flex_enabled,inside_midc,status,amenities";
 
 /** Everything a buyer may see of one listing. Never add address, pincode, lat, lng or documents: buyers must enquire for those. */
 export const DETAIL_FIELDS =
@@ -105,7 +105,12 @@ export const DETAIL_FIELDS =
 
 export type CardListing = Pick<Listing,
   "id" | "name" | "micro_market" | "city" | "primary_type" | "storage_types" | "area_available" | "rent_psf" |
-  "clear_height_m" | "docks" | "verified" | "photos" | "flex_enabled" | "inside_midc" | "status">;
+  "clear_height_m" | "docks" | "verified" | "photos" | "flex_enabled" | "inside_midc" | "status" | "amenities">;
+
+/** Price of a property that is for sale, kept in amenities as "Sale price: ₹7.50 Crore". Undefined when it is for rent. */
+const SALE = "Sale price: ";
+export const isSaleEntry = (a: string) => a.startsWith(SALE);
+export const salePrice = (amenities: string[] | undefined) => amenities?.find(isSaleEntry)?.slice(SALE.length);
 
 export const FALLBACK_PHOTO = "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d";
 
