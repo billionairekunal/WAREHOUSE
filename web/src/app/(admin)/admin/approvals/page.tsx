@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check, ExternalLink, Flame, MapPin, ShieldCheck } from "lucide-react";
 import { requireAdminPage, serviceClient } from "@/lib/admin";
 import { img, sqft } from "@/lib/data";
+import { videoLink } from "@/lib/video";
 import { approveListing, requestChanges } from "../actions";
 import { ActionButton, RequestChanges } from "../ui";
 import { Empty, PageHead, when } from "../shared";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Approvals" };
 type Row = {
   id: string; name: string; micro_market: string | null; address: string | null; primary_type: string | null; area_available: number | null;
   rent_psf: number | null; clear_height_m: number | null; docks: number | null; power_kva: number | null; fire_noc: boolean;
-  fire_noc_expiry: string | null; photos: string[]; lat: number | null; lng: number | null; updated_at: string; description: string | null;
+  fire_noc_expiry: string | null; photos: string[]; amenities: string[]; lat: number | null; lng: number | null; updated_at: string; description: string | null;
   owner: { full_name: string | null; company_name: string | null; phone: string | null } | null;
 };
 
@@ -21,13 +22,13 @@ export default async function Approvals() {
   await requireAdminPage();
   // address and map pin are private columns: only the server key can read them, after the admin check above
   const { data } = await serviceClient().from("listings")
-    .select("id,name,micro_market,address,primary_type,area_available,rent_psf,clear_height_m,docks,power_kva,fire_noc,fire_noc_expiry,photos,lat,lng,updated_at,description,owner:profiles!listings_owner_id_fkey(full_name,company_name,phone)")
+    .select("id,name,micro_market,address,primary_type,area_available,rent_psf,clear_height_m,docks,power_kva,fire_noc,fire_noc_expiry,photos,amenities,lat,lng,updated_at,description,owner:profiles!listings_owner_id_fkey(full_name,company_name,phone)")
     .eq("status", "submitted").order("updated_at");
   const queue = (data ?? []) as unknown as Row[];
 
   return (
     <>
-      <PageHead title="Approvals" sub={`${queue.length} listing${queue.length === 1 ? "" : "s"} waiting. Before approving, check that the name, description and photos do not reveal the address, phone or owner.`} />
+      <PageHead title="Approvals" sub={`${queue.length} listing${queue.length === 1 ? "" : "s"} waiting. Before approving, check that the name, description, photos and video do not reveal the address, phone or owner.`} />
       {!queue.length && <Empty text="🎉 The queue is clear. New submissions will appear here." />}
       <ul className="space-y-5">
         {queue.map((l) => (
@@ -61,6 +62,7 @@ export default async function Approvals() {
                     <Flame className="size-3.5" /> {l.fire_noc ? `Fire NOC claimed, till ${when(l.fire_noc_expiry)}` : "No Fire NOC claimed"}
                   </span>
                   <span className={`rounded-full px-2.5 py-1 ${l.photos.length >= 3 ? "bg-mint/10 text-mint" : "bg-amber/15 text-amber"}`}>{l.photos.length} photos</span>
+                  {videoLink(l.amenities) && <Link href={`/warehouse/${l.id}#video`} target="_blank" className="rounded-full bg-brand/10 px-2.5 py-1 text-brand hover:underline">Check video</Link>}
                   {l.lat && <a target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=17/${l.lat}/${l.lng}`}
                     className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2.5 py-1 text-brand hover:underline"><MapPin className="size-3.5" /> Open map pin</a>}
                   <Link href={`/warehouse/${l.id}`} target="_blank" className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 hover:text-brand"><ExternalLink className="size-3.5" /> Full details</Link>

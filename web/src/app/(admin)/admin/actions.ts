@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { requireAdminAction, serviceClient } from "@/lib/admin";
 import { notify } from "@/lib/push";
+import { parseVideo, withVideo } from "@/lib/video";
 
 const LISTING_STATUSES = ["draft", "submitted", "live", "leased", "rejected", "paused"] as const;
 const ROLES = ["tenant", "owner", "admin"] as const;
@@ -40,6 +41,17 @@ export async function setListingStatus(id: string, status: string) {
 export async function setVerified(id: string, verified: boolean) {
   const { supabase } = await requireAdminAction();
   await supabase.from("listings").update({ verified }).eq("id", id);
+  refresh();
+}
+
+/** Adds, replaces or (with an empty link) removes a listing's video. The form checks the link first and explains problems. */
+export async function setVideo(id: string, link: string) {
+  const { supabase } = await requireAdminAction();
+  if (link.trim() && !parseVideo(link)) throw new Error("Can't play this link.");
+  const { data } = await supabase.from("listings").select("amenities").eq("id", id).single();
+  if (!data) throw new Error("Listing not found.");
+  const { error } = await supabase.from("listings").update({ amenities: withVideo(data.amenities, link) }).eq("id", id);
+  if (error) throw new Error(error.message);
   refresh();
 }
 

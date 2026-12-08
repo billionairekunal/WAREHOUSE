@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { saveListing } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
+import { VIDEO_HELP, parseVideo, videoLink, withVideo } from "@/lib/video";
 import { AMENITIES, LANDMARKS, MICRO_MARKETS, STORAGE_TYPES, img } from "@/lib/data";
 
 const PinPicker = dynamic(() => import("./PinPicker"), { ssr: false, loading: () => <div className="h-full animate-pulse bg-ice/40" /> });
@@ -35,7 +36,7 @@ const STEPS = [
   { key: "infra", label: "Infrastructure", icon: Ruler },
   { key: "compliance", label: "Compliance", icon: ShieldCheck },
   { key: "pricing", label: "Pricing", icon: IndianRupee },
-  { key: "photos", label: "Photos", icon: ImagePlus },
+  { key: "photos", label: "Photos & video", icon: ImagePlus },
   { key: "review", label: "Review", icon: ClipboardCheck },
 ];
 
@@ -58,6 +59,7 @@ function validate(step: number, f: F): Record<string, string> {
   if (step === 3) { positive("power_kva", "Enter sanctioned load"); need("fire_safety", "Pick fire safety system"); if (f.fire_noc) need("fire_noc_expiry", "Enter NOC expiry date"); }
   if (step === 4) { positive("rent_psf", "Enter asking rent"); need("deposit_months", "Pick deposit"); need("lock_in_months", "Pick lock-in"); need("available_from", "Pick a date"); if (f.flex_enabled) positive("flex_rate_pallet", "Enter pallet rate"); }
   if (step === 5 && f.photos.length < 3) e.photos = "Upload at least 3 photos (exterior, docks, interior)";
+  if (step === 5 && videoLink(f.amenities) && !parseVideo(videoLink(f.amenities))) e.amenities = VIDEO_HELP;
   return e;
 }
 
@@ -246,6 +248,13 @@ export function Wizard({ userId, initial }: { userId: string; initial?: F }) {
                 ))}
               </ul>
             )}
+            <div className="mt-6">
+              <label className="label" htmlFor="video-link">Video link (optional)</label>
+              <input id="video-link" type="text" inputMode="url" autoComplete="off" value={videoLink(f.amenities)} onChange={(e) => set("amenities", withVideo(f.amenities, e.target.value))}
+                placeholder="Paste a YouTube, Vimeo, Google Drive or .mp4 link" aria-describedby="video-help" aria-invalid={!!errors.amenities} className="field" />
+              <p id="video-help" className={`mt-1.5 text-sm ${errors.amenities ? "font-semibold text-danger" : "text-muted"}`}>
+                {errors.amenities || (videoLink(f.amenities) && parseVideo(videoLink(f.amenities)) ? "✓ Link accepted." : "Don't show phone numbers, signboards or the address in the video.")}</p>
+            </div>
           </div>
         )}
 
@@ -262,7 +271,7 @@ export function Wizard({ userId, initial }: { userId: string; initial?: F }) {
                 ["Name", f.name], ["Micro-market", f.micro_market], ["Primary type", f.primary_type], ["Available area", f.area_available && `${Number(f.area_available).toLocaleString("en-IN")} sq ft`],
                 ["Clear height", f.clear_height_m && `${f.clear_height_m} m`], ["Docks", f.docks], ["Power", f.power_kva && `${f.power_kva} KVA`],
                 ["Fire NOC", f.fire_noc ? `Yes, till ${f.fire_noc_expiry}` : "No"], ["Rent", f.rent_psf && `₹${f.rent_psf}/sq ft`], ["Deposit", f.deposit_months && `${f.deposit_months} months`],
-                ["Available from", f.available_from], ["Photos", f.photos.length],
+                ["Available from", f.available_from], ["Photos", f.photos.length], ["Video", videoLink(f.amenities) ? "Added" : "No"],
               ].map(([k, v]) => (
                 <div key={k as string} className="flex justify-between border-b border-line py-3 text-sm"><dt className="text-muted">{k as string}</dt><dd className="font-bold">{(v as string) || "—"}</dd></div>
               ))}

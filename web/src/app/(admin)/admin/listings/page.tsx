@@ -4,8 +4,9 @@ import Link from "next/link";
 import { BadgeCheck, ExternalLink, ShieldOff, Trash2 } from "lucide-react";
 import { requireAdminPage, serviceClient } from "@/lib/admin";
 import { img, sqft } from "@/lib/data";
-import { deleteListing, setListingStatus, setVerified } from "../actions";
-import { ActionButton, StatusSelect, TableFilters } from "../ui";
+import { videoLink } from "@/lib/video";
+import { deleteListing, setListingStatus, setVerified, setVideo } from "../actions";
+import { ActionButton, StatusSelect, TableFilters, VideoField } from "../ui";
 import { Badge, Empty, PageHead, safeSearch, str, when } from "../shared";
 
 export const metadata: Metadata = { title: "Listings" };
@@ -13,7 +14,7 @@ const STATUSES = ["submitted", "live", "paused", "leased", "rejected", "draft"] 
 
 type Row = {
   id: string; name: string; micro_market: string | null; address: string | null; pincode: string | null; lat: number | null; lng: number | null; status: string; verified: boolean; rent_psf: number | null;
-  area_available: number | null; photos: string[]; updated_at: string; owner: { full_name: string | null; company_name: string | null } | null;
+  area_available: number | null; photos: string[]; amenities: string[]; updated_at: string; owner: { full_name: string | null; company_name: string | null } | null;
 };
 
 export default async function AdminListings({ searchParams }: PageProps<"/admin/listings">) {
@@ -22,7 +23,7 @@ export default async function AdminListings({ searchParams }: PageProps<"/admin/
   const status = str(sp.status), q = safeSearch(str(sp.q));
   // exact address is a private column: server key only, after the admin check above
   let query = serviceClient().from("listings")
-    .select("id,name,micro_market,address,pincode,lat,lng,status,verified,rent_psf,area_available,photos,updated_at,owner:profiles!listings_owner_id_fkey(full_name,company_name)")
+    .select("id,name,micro_market,address,pincode,lat,lng,status,verified,rent_psf,area_available,photos,amenities,updated_at,owner:profiles!listings_owner_id_fkey(full_name,company_name)")
     .order("updated_at", { ascending: false }).limit(200);
   if (status) query = query.eq("status", status);
   if (q) query = query.or(`name.ilike.%${q}%,micro_market.ilike.%${q}%,address.ilike.%${q}%`);
@@ -34,9 +35,9 @@ export default async function AdminListings({ searchParams }: PageProps<"/admin/
       <div className="mb-4"><TableFilters statuses={STATUSES} placeholder="Search name, area or address…" /></div>
       {!rows.length ? <Empty text="No listings match." /> : (
         <div className="overflow-x-auto rounded-[1.5rem] bg-white shadow-[var(--shadow-soft)] ring-1 ring-line">
-          <table className="w-full min-w-[900px] text-sm">
+          <table className="w-full min-w-[1100px] text-sm">
             <thead className="bg-surface text-left text-[11px] font-bold uppercase tracking-wider text-muted">
-              <tr>{["Listing", "Owner", "Area / rent", "Status", "Verified", "Updated", ""].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr>
+              <tr>{["Listing", "Owner", "Area / rent", "Status", "Verified", "Video", "Updated", ""].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr>
             </thead>
             <tbody>
               {rows.map((l) => (
@@ -58,6 +59,7 @@ export default async function AdminListings({ searchParams }: PageProps<"/admin/
                       ? <ActionButton action={setVerified.bind(null, l.id, false)} title="Remove verified badge" className="bg-mint/10 text-mint hover:bg-mint/20"><BadgeCheck className="size-3.5" /> Verified</ActionButton>
                       : <ActionButton action={setVerified.bind(null, l.id, true)} title="Give verified badge" className="bg-surface text-muted hover:text-ink"><ShieldOff className="size-3.5" /> Not verified</ActionButton>}
                   </td>
+                  <td className="px-4 py-3"><VideoField action={setVideo.bind(null, l.id)} value={videoLink(l.amenities)} name={l.name} /></td>
                   <td className="px-4 py-3 text-xs text-muted">{when(l.updated_at)}</td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1.5">

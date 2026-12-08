@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { LANG_COOKIE, isLang } from "@/lib/i18n";
+import { VIDEO_HELP, parseVideo, videoLink } from "@/lib/video";
 import { getT } from "@/lib/i18n/server";
 import { after } from "next/server";
 import { createClient, landing } from "@/lib/supabase/server";
@@ -243,6 +244,8 @@ export async function saveListing(input: ListingInput, submit: boolean): Promise
   for (const [k, v] of Object.entries(input)) if (LISTING_COLUMNS.has(k)) row[k] = v === "" ? null : v;
   for (const k of ["name", "description"]) if (k in row) row[k] = noContact(row[k]);
   if (!row.name) return { ok: false, error: "Give the warehouse a name without phone numbers or links." };
+  const video = Array.isArray(row.amenities) ? videoLink(row.amenities) : "";
+  if (video && !parseVideo(video)) return { ok: false, error: VIDEO_HELP };
   row.status = submit ? "submitted" : "draft";
 
   const res = input.id

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
+import { VIDEO_HELP, parseVideo } from "@/lib/video";
 import { CalendarClock, ClipboardCheck, FileText, LayoutDashboard, Loader2, Users, Warehouse } from "lucide-react";
 
 const NAV = [
@@ -74,6 +75,30 @@ export function StatusSelect({ action, value, options, label }: {
       </select>
       {pending && <Loader2 className="pointer-events-none absolute right-2 size-3.5 animate-spin text-muted" />}
     </span>
+  );
+}
+
+/** Video link box for one listing. Empty removes the video. */
+export function VideoField({ action, value, name }: { action: (link: string) => Promise<void>; value: string; name: string }) {
+  const [link, setLink] = useState(value);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <form className="w-52" onSubmit={(e) => {
+      e.preventDefault();
+      if (link.trim() && !parseVideo(link)) return setNote({ ok: false, text: VIDEO_HELP });
+      start(async () => {
+        try { await action(link); setNote({ ok: true, text: link.trim() ? "Video saved" : "Video removed" }); }
+        catch { setNote({ ok: false, text: "Could not save. Please try again." }); }
+      });
+    }}>
+      <div className="flex gap-1.5">
+        <input value={link} onChange={(e) => { setLink(e.target.value); setNote(null); }} inputMode="url" autoComplete="off" placeholder="Paste video link" aria-label={`Video link for ${name}`}
+          className="min-w-0 flex-1 rounded-full border border-line bg-white px-3 py-1.5 text-xs outline-none focus:border-sky" />
+        <button disabled={pending || link === value} className="rounded-full bg-navy px-3 text-xs font-bold text-white disabled:opacity-40">{pending ? "…" : "Save"}</button>
+      </div>
+      {note && <p role="status" className={`mt-1 text-xs font-semibold ${note.ok ? "text-success" : "text-danger"}`}>{note.text}</p>}
+    </form>
   );
 }
 

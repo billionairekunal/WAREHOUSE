@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft, BadgeCheck, Building2, CalendarDays, Car, CheckCircle2, Container, Flame, Gauge, Layers, LockKeyhole,
-  MapPin, MoveVertical, Plane, Plug, Route, ShieldAlert, ShieldCheck, Square, TrainFront, Truck, Warehouse, Zap,
+  MapPin, MoveVertical, Plane, Play, Plug, Route, ShieldAlert, ShieldCheck, Square, TrainFront, Truck, Warehouse, Zap,
 } from "lucide-react";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
@@ -12,6 +12,8 @@ import { AREA_CENTRE, CARD_FIELDS, DETAIL_FIELDS, type CardListing, type Listing
 import { Gallery } from "./Gallery";
 import { RequestPanel } from "./RequestPanel";
 import { MiniMap } from "./MiniMap";
+import { VideoPlayer } from "./VideoPlayer";
+import { isVideoEntry, parseVideo, videoLink } from "@/lib/video";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ListingCard } from "@/components/ListingCard";
 import { Footer } from "@/components/Footer";
@@ -56,6 +58,8 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
   const area = [l.micro_market, l.city].filter(Boolean).join(", ");
   const centre = AREA_CENTRE[l.micro_market ?? ""];
 
+  const video = parseVideo(videoLink(l.amenities));
+
   const specs = [
     { icon: Square, k: t("d.available"), v: sqft(l.area_available), c: "bg-surface text-ink" },
     { icon: MoveVertical, k: t("d.clearHeight"), v: l.clear_height_m ? `${l.clear_height_m} m` : "—", c: "bg-surface text-ink" },
@@ -64,7 +68,7 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
     { icon: Plug, k: t("d.power"), v: l.power_kva ? `${l.power_kva} KVA` : "—", c: "bg-surface text-ink" },
     { icon: Layers, k: t("d.flooring"), v: l.flooring ?? "—", c: "bg-surface text-ink" },
     // an amenity written "Label: value" is shown as a spec tile
-    ...l.amenities.filter((a) => a.includes(": ")).map((a) => { const [k, ...v] = a.split(": "); return { icon: CheckCircle2, k, v: v.join(": "), c: "bg-surface text-ink" }; }),
+    ...l.amenities.filter((a) => a.includes(": ") && !isVideoEntry(a)).map((a) => { const [k, ...v] = a.split(": "); return { icon: CheckCircle2, k, v: v.join(": "), c: "bg-surface text-ink" }; }),
   ].filter((s) => s.v !== "—"); // details we don't have yet are left out
   const amenities = l.amenities.filter((a) => !a.includes(": "));
   const nearby = ([[Route, t("d.highway"), l.dist_highway_km], [Plane, t("d.airport"), l.dist_airport_km], [TrainFront, t("d.railway"), l.dist_railway_km], [Car, t("d.road"), l.road_width_ft, "ft"]] as const)
@@ -88,7 +92,10 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl">{l.name}</h1>
-            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted"><MapPin className="size-4 shrink-0" /> {area}</p>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+              <span className="flex items-center gap-1.5"><MapPin className="size-4 shrink-0" /> {area}</span>
+              {video && <a href="#video" className="flex items-center gap-1.5 font-semibold text-brand hover:underline"><Play className="size-4 fill-current" /> {t("d.playVideo")}</a>}
+            </p>
           </div>
           <FavoriteButton id={l.id} initial={!!fav.data} className="shrink-0 border border-line" />
         </div>
@@ -112,6 +119,13 @@ export default async function WarehousePage({ params }: PageProps<"/warehouse/[i
               </div>
               <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold ${l.verified ? "bg-mint/10 text-mint" : "bg-amber/15 text-amber"}`}>{l.verified ? <><BadgeCheck className="size-4" /> {t("c.verified")}</> : t("c.review")}</span>
             </div>}
+
+            {video && (
+              <section id="video" className="mt-8 scroll-mt-24 first:mt-0">
+                <h2 className="text-xl">{t("d.video")}</h2>
+                <VideoPlayer video={video} poster={l.photos[0]} name={l.name} />
+              </section>
+            )}
 
             {/* Spec tiles */}
             <section className="mt-8">
