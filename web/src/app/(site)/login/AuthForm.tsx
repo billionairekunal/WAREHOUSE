@@ -11,6 +11,7 @@ export function AuthForm({ mode, next, role: initialRole }: { mode: "login" | "s
   const [state, action, pending] = useActionState(mode === "login" ? signIn : signUp, null);
   const [role, setRole] = useState(initialRole === "owner" ? "owner" : "tenant");
   const [show, setShow] = useState(false);
+  const [email, setEmail] = useState(""); // kept after a wrong password (form actions reset plain inputs)
   const [pw, setPw] = useState("");
   const score = [pw.length >= 8, /[A-Z]/.test(pw) && /[a-z]/.test(pw), /\d/.test(pw), /[^A-Za-z0-9]/.test(pw) || pw.length >= 14].filter(Boolean).length;
   const strength = [t("a.s0"), t("a.s1"), t("a.s2"), t("a.s3"), t("a.s4")][pw.length < 8 ? 0 : score];
@@ -63,8 +64,9 @@ export function AuthForm({ mode, next, role: initialRole }: { mode: "login" | "s
             <input name="company_name" required autoComplete="organization" className="field" placeholder={t("a.companyPh")} /></label>
         </>
       )}
-      <label className="block"><span className="label">{t("a.email")}</span>
-        <input name="email" type="email" required autoComplete="email" className="field" placeholder="you@company.com" /></label>
+      <label className="block"><span className="label">{mode === "login" ? t("a.emailOrUser") : t("a.email")}</span>
+        <input name="email" type={mode === "login" ? "text" : "email"} required autoComplete={mode === "login" ? "username" : "email"} autoCapitalize="none" spellCheck={false}
+          value={email} onChange={(e) => setEmail(e.target.value)} className="field" placeholder="you@company.com" /></label>
       <label className="block"><span className="label">{t("a.password")}</span>
         <span className="relative block">
           <input name="password" type={show ? "text" : "password"} required minLength={mode === "signup" ? 8 : undefined}

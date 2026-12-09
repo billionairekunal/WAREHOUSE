@@ -54,6 +54,7 @@ export const profileDone = (p: Pick<Profile, "full_name" | "phone" | "company_na
 /** Where to land after signing in: the profile form first when details are missing. */
 export async function landing(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, dest: string) {
   const { data } = await supabase.from("profiles").select("full_name, phone, company_name, role").eq("id", userId).single();
+  if (data?.role === "admin") return dest === "/dashboard" ? "/admin" : dest; // super admins go straight to their portal
   return profileDone(data) ? dest : `/onboarding?next=${encodeURIComponent(dest)}`;
 }
 
