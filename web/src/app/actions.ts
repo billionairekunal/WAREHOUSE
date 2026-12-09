@@ -45,10 +45,13 @@ const num = (v: FormDataEntryValue | null) => {
 const str = (v: FormDataEntryValue | null) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 // ---------- auth ----------
+const ADMIN_DOMAIN = "admin.urjalogistics.in"; // username "kunalm" = account kunalm@admin.urjalogistics.in
 export async function signIn(_: unknown, fd: FormData): Promise<Result> {
   const supabase = await createClient();
+  const id = String(fd.get("email") ?? "").trim();
   const { data, error } = await supabase.auth.signInWithPassword({
-    email: String(fd.get("email")), password: String(fd.get("password")),
+    email: id.includes("@") ? id : `${id.toLowerCase()}@${ADMIN_DOMAIN}`, // admins sign in with a username
+    password: String(fd.get("password")),
   });
   if (error) return { ok: false, error: error.message };
   const next = str(fd.get("next"));

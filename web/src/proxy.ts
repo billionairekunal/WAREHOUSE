@@ -23,10 +23,11 @@ export async function proxy(request: NextRequest) {
   const user = data?.claims?.sub ? data.claims : null;
 
   const p = request.nextUrl.pathname;
-  if (!user && (p.startsWith("/dashboard") || p.startsWith("/list-space") || p.startsWith("/admin"))) {
+  const admin = p === "/admin" || p.startsWith("/admin/");
+  if (!user && (p.startsWith("/dashboard") || p.startsWith("/list-space") || admin)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = `?next=${encodeURIComponent(p)}`;
+    url.pathname = admin ? "/admin-login" : "/login";
+    url.search = admin ? "" : `?next=${encodeURIComponent(p)}`;
     return NextResponse.redirect(url);
   }
   return response;

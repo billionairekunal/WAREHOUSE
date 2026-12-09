@@ -5,7 +5,7 @@ import { getSession } from "@/lib/supabase/server";
 /** For admin pages: signed-in admins only; everyone else is sent away. */
 export async function requireAdminPage() {
   const s = await getSession();
-  if (!s.user) redirect("/login?next=/admin");
+  if (!s.user) redirect("/admin-login");
   if (s.profile?.role !== "admin") redirect("/");
   return s;
 }
