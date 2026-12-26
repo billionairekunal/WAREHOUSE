@@ -4,11 +4,15 @@ import type { NextConfig } from "next";
  * Pages live in app/[lang]. The visitor never sees /en, /hi or /mr in the address: the host picks the folder from the
  * "lang" cookie, so a saved page is sent without running any code. afterFiles: real files, /api and /auth win.
  */
+const cookie = (value: string) => ({ type: "cookie" as const, key: "lang", value });
 const byLang = [
-  { source: "/:path*", has: [{ type: "cookie" as const, key: "lang", value: "hi" }], destination: "/hi/:path*" },
-  { source: "/:path*", has: [{ type: "cookie" as const, key: "lang", value: "mr" }], destination: "/mr/:path*" },
-  { source: "/:path*", missing: [{ type: "cookie" as const, key: "lang", value: "(hi|mr)" }], destination: "/en/:path*" },
-];
+  { to: "/hi", has: [cookie("hi")] },
+  { to: "/mr", has: [cookie("mr")] },
+  { to: "/en", missing: [cookie("(hi|mr)")] },
+].flatMap(({ to, ...when }) => [
+  { source: "/", destination: to, ...when }, // on its own: "/:path*" would give "/en/", and preloading that fails on Vercel
+  { source: "/:path+", destination: `${to}/:path+`, ...when },
+]);
 
 const nextConfig: NextConfig = {
   experimental: { globalNotFound: true },
