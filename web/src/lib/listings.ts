@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { publicClient } from "@/lib/supabase/server";
 import { CARD_FIELDS, MICRO_MARKETS } from "@/lib/data";
 
-/** Live listings for a set of filters: public data, cached per filter combination for a minute. */
+/** Live listings for a set of filters: public data, cached per filter combination until a listing changes (or an hour). */
 export const findListings = unstable_cache(async (f: Record<string, string>) => {
   const p = (k: string) => f[k] ?? "";
   let q = publicClient().from("listings").select(CARD_FIELDS).eq("status", "live");
@@ -17,7 +17,7 @@ export const findListings = unstable_cache(async (f: Record<string, string>) => 
   if (p("max_rent")) q = q.lte("rent_psf", Number(p("max_rent")) || 0);
   if (p("min_height")) q = q.gte("clear_height_m", Number(p("min_height")) || 0);
   if (p("min_docks")) q = q.gte("docks", Number(p("min_docks")) || 0);
-  if (/^d{4}-d{2}-d{2}$/.test(p("from"))) q = q.or(`available_from.is.null,available_from.lte.${p("from")}`); // no date given: ask us
+  if (/^\d{4}-\d{2}-\d{2}$/.test(p("from"))) q = q.or(`available_from.is.null,available_from.lte.${p("from")}`); // no date given: ask us
   if (p("midc")) q = q.eq("inside_midc", true);
   if (p("verified")) q = q.eq("verified", true);
   if (p("flex")) q = q.eq("flex_enabled", true);
@@ -29,5 +29,7 @@ export const findListings = unstable_cache(async (f: Record<string, string>) => 
     : sort === "newest" ? q.order("created_at", { ascending: false })
     : q.order("verified", { ascending: false }).order("created_at", { ascending: false });
 
-  return (await q.limit(60)).data;
-}, ["search-area-only"], { revalidate: 60, tags: ["listings"] });
+  const { data, error } = await q.limit(60);
+  if (error) throw new Error(error.message); // never save a failed lookup as "no listings"
+  return data;
+}, ["search-area-only"], { revalidate: 3600, tags: ["listings"] });

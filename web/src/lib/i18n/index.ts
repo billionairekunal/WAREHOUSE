@@ -9,6 +9,8 @@ export const LANG_COOKIE = "lang";
 export const DATE_LOCALE: Record<Lang, string> = { en: "en-IN", hi: "hi-IN-u-nu-latn", mr: "mr-IN-u-nu-latn" };
 
 export const isLang = (v: unknown): v is Lang => LANGS.includes(v as Lang);
+/** "/hi/saved" (how the server sees a page) → "/saved" (what the visitor sees). */
+export const barePath = (p: string) => p.replace(/^\/(en|hi|mr)(?=\/|$)/, "") || "/";
 export type Messages = Record<Key, string>;
 export const messagesFor = (lang: Lang): Messages => DICTS[lang];
 

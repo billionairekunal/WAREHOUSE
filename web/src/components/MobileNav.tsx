@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { Search, Heart, UserRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import type { Key } from "@/lib/i18n";
+import { barePath, type Key } from "@/lib/i18n";
 
 const items = [
   { href: "/", label: "Explore", key: "mnav.explore", icon: Search },
@@ -13,7 +13,7 @@ const items = [
 ];
 
 function Bar() {
-  const path = usePathname();
+  const path = barePath(usePathname());
   const { t } = useT();
   if (path.startsWith("/warehouse/")) return null; // detail page has its own sticky CTA bar
   const isActive = (href: string, label: string) => {
@@ -29,7 +29,7 @@ function Bar() {
           const active = isActive(href, label);
           return (
             <li key={label}>
-              <Link href={href} aria-current={active ? "page" : undefined}
+              <Link prefetch={href === "/" ? undefined : false} href={href} aria-current={active ? "page" : undefined}
                 className={`flex min-w-20 flex-col items-center gap-1 pb-2.5 pt-3 text-[11px] font-semibold ${active ? "text-brand" : "text-muted"}`}>
                 <Icon className="size-6" strokeWidth={active ? 2.2 : 1.8} /> {t(key as Key)}
               </Link>

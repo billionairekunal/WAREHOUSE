@@ -1,9 +1,7 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState } from "react";
 import { Check, Globe, Loader2 } from "lucide-react";
-import { setLang } from "@/app/actions";
-import { LANGS, LANG_LABEL, type Lang } from "@/lib/i18n";
+import { LANGS, LANG_COOKIE, LANG_LABEL, type Lang } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/client";
 
 const SHORT: Record<Lang, string> = { en: "EN", hi: "हि", mr: "म" };
@@ -11,8 +9,7 @@ const SHORT: Record<Lang, string> = { en: "EN", hi: "हि", mr: "म" };
 /** Globe button in the header: English / हिन्दी / मराठी. Choice is saved in a cookie. */
 export function LanguageSwitcher() {
   const { lang, t } = useT();
-  const router = useRouter();
-  const [pending, start] = useTransition();
+  const [pending, setPending] = useState(false);
 
   return (
     <details data-menu className="relative">
@@ -28,7 +25,9 @@ export function LanguageSwitcher() {
             onClick={(e) => {
               (e.currentTarget.closest("details") as HTMLDetailsElement).open = false;
               if (l === lang) return;
-              start(async () => { await setLang(l); router.refresh(); });
+              setPending(true);
+              document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+              location.reload(); // next.config.ts serves the page from the chosen language
             }}
             className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left font-semibold hover:bg-surface ${l === lang ? "text-brand" : ""}`}>
             {LANG_LABEL[l]} {l === lang && <Check className="size-4" />}

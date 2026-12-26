@@ -19,7 +19,7 @@ export async function Footer() {
             <div key={title}>
               <p className="text-sm font-semibold">{title}</p>
               <ul className="mt-3 space-y-2.5 text-sm text-white/75">
-                {links.map(([label, href]) => <li key={label}><Link href={href} className="transition hover:text-white hover:underline">{label}</Link></li>)}
+                {links.map(([label, href]) => <li key={label}><Link prefetch={href.startsWith("/?") || href === "/" ? undefined : false} href={href} className="transition hover:text-white hover:underline">{label}</Link></li>)}
               </ul>
             </div>
           ))}

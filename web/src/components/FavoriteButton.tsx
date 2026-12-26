@@ -1,12 +1,14 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { toggleFavorite } from "@/app/actions";
+import { useMe } from "./Me";
 import { useT } from "@/lib/i18n/client";
 
 export function FavoriteButton({ id, initial = false, className = "", dark = false }: { id: string; initial?: boolean; className?: string; dark?: boolean }) {
-  const [saved, setSaved] = useState(initial);
+  const { me, loading, setSaved } = useMe();
+  const saved = me ? me.saved.includes(id) : initial;
   const { t } = useT();
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -19,12 +21,15 @@ export function FavoriteButton({ id, initial = false, className = "", dark = fal
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        setSaved(!saved);
+        if (loading) return;
+        const signIn = () => router.push(`/login?next=${encodeURIComponent(location.pathname)}`);
+        if (!me) return signIn();
+        setSaved(id, !saved);
         start(async () => {
           const r = await toggleFavorite(id, saved);
           if (!r.ok) {
-            setSaved(saved);
-            if (r.error === "login") router.push(`/login?next=${encodeURIComponent(location.pathname)}`);
+            setSaved(id, saved);
+            if (r.error === "login") signIn();
           }
         });
       }}

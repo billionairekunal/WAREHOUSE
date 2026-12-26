@@ -2,10 +2,9 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { cookies, headers } from "next/headers";
-import { LANG_COOKIE, isLang } from "@/lib/i18n";
+import { headers } from "next/headers";
 import { VIDEO_HELP, parseVideo, videoLink } from "@/lib/video";
-import { getT } from "@/lib/i18n/server";
+import { getRequestT as getT } from "@/lib/i18n/server";
 import { after } from "next/server";
 import { createClient, landing } from "@/lib/supabase/server";
 import { notify, notifyAdmins } from "@/lib/push";
@@ -15,13 +14,6 @@ import { serviceClient } from "@/lib/admin";
 const push = (userId: string | null | undefined, title: string, body: string, link = "/dashboard") =>
   after(() => notify(userId, { title, body, link }));
 const pushAdmins = (title: string, body: string, link: string) => after(() => notifyAdmins({ title, body, link }));
-
-// ---------- language ----------
-export async function setLang(lang: string) {
-  if (!isLang(lang)) return;
-  (await cookies()).set(LANG_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
-  revalidatePath("/", "layout");
-}
 
 // ---------- push tokens ----------
 export async function savePushToken(token: string, userAgent: string) {
@@ -90,7 +82,6 @@ export async function completeProfile(_: unknown, fd: FormData): Promise<Result>
     p_full_name: String(fd.get("full_name") ?? ""), p_phone: String(fd.get("phone") ?? ""), p_company: String(fd.get("company_name") ?? ""), p_role: role,
   });
   if (error) return { ok: false, error: error.message };
-  revalidatePath("/", "layout");
   const next = str(fd.get("next"));
   const safe = next && /^\/(?![/\\])/.test(next) ? next : null;
   // owners go straight to adding their warehouse
@@ -255,6 +246,7 @@ export async function saveListing(input: ListingInput, submit: boolean): Promise
     ? await supabase.from("listings").update(row).eq("id", input.id).select("id").single()
     : await supabase.from("listings").insert({ ...row, owner_id: user.id }).select("id").single();
   if (res.error) return { ok: false, error: res.error.message };
+  if (input.id) revalidateTag("listings", { expire: 0 }); // an edited listing leaves the site until it is approved again
   revalidatePath("/dashboard");
   return { ok: true, id: res.data.id };
 }
@@ -263,6 +255,6 @@ export async function setListingStatus(id: string, status: "paused" | "live" | "
   const { supabase } = await requireUser();
   await supabase.from("listings").update({ status }).eq("id", id);
   revalidatePath("/dashboard");
-  revalidateTag("listings", "max"); // live listings on the home page
+  revalidateTag("listings", { expire: 0 }); // home and listing pages
 }
 

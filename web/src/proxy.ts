@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
   const user = data?.claims?.sub ? data.claims : null;
 
   const p = request.nextUrl.pathname;
-  if (!user && (p.startsWith("/dashboard") || p.startsWith("/list-space") || p.startsWith("/admin"))) {
+  if (!user && (p.startsWith("/dashboard") || p.startsWith("/list-space") || p.startsWith("/admin") || p.startsWith("/preview"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(p)}`;
@@ -33,5 +33,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\.(?:png|jpg|jpeg|svg|webp)$).*)"],
+  // only pages that need a signed-in visitor; public pages are served without running any code
+  matcher: ["/dashboard/:path*", "/list-space/:path*", "/admin/:path*", "/preview/:path*", "/saved", "/onboarding"],
 };

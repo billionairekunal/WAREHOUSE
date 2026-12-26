@@ -1,12 +1,13 @@
+"use client";
 import Link from "next/link";
 import { LayoutGrid } from "lucide-react";
 import { STORAGE_TYPES } from "@/lib/data";
-import { getT } from "@/lib/i18n/server";
+import { useT } from "@/lib/i18n/client";
 import { TYPE_KEY } from "@/lib/i18n";
 
 /** Icon row under the search: one tap filters the home grid by storage type. */
-export async function CategoryBar({ type, flex }: { type?: string; flex?: boolean }) {
-  const { t } = await getT();
+export function CategoryBar({ type, flex }: { type?: string; flex?: boolean }) {
+  const { t } = useT();
   const href = (name: string) => {
     const q = new URLSearchParams({ ...(name && { type: name }), ...(flex && { flex: "1" }) }).toString();
     return q ? `/?${q}` : "/";
@@ -17,7 +18,9 @@ export async function CategoryBar({ type, flex }: { type?: string; flex?: boolea
       {items.map(({ name, icon: Icon, label }) => {
         const on = (type ?? "") === name;
         return (
-          <Link key={name} href={href(name)} scroll={false} aria-current={on ? "true" : undefined}
+          <Link key={name} href={href(name)} scroll={false} prefetch={false}
+            // the home page filters in the browser: change the address only, no request to the server
+            onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); window.history.pushState(null, "", href(name)); }} aria-current={on ? "true" : undefined}
             className={`relative flex shrink-0 flex-col items-center gap-1.5 border-b-2 pb-3 pt-4 text-xs font-semibold transition ${on ? "underline-in border-transparent text-brand" : "border-transparent text-muted hover:border-line hover:text-ink"}`}>
             <Icon className="size-6" strokeWidth={1.6} /> {label}
           </Link>
